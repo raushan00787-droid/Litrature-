@@ -83,6 +83,10 @@ async function fetchPublished(query,limit,category,sort){
   var direct=await base().or("title.ilike.%"+q+"%,summary.ilike.%"+q+"%,category.ilike.%"+q+"%");
   if(direct.error)throw direct.error;
   stories=direct.data||[];
+  var tagged=await base().contains("tags",[q.toLowerCase()]);
+  if(tagged.error)throw tagged.error;
+  var already={};stories.forEach(function(s){already[s.id]=true;});
+  (tagged.data||[]).forEach(function(s){if(!already[s.id]){stories.push(s);already[s.id]=true;}});
   var people=await db.from("aurelis_profiles").select("id").or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%").limit(25);
   if(people.error)throw people.error;
   var personIds=(people.data||[]).map(function(p){return p.id;});
@@ -388,7 +392,7 @@ async function loadWriter(){
     var notes=Array.prototype.slice.call(document.querySelectorAll('input[name="writer-note"]:checked')).map(function(input){return input.value;});
     var payload={
      author_id:user.id,title:title,summary:summary,category:$("writer-category").value,
-     tags:$("writer-tags").value.split(",").map(function(t){return t.trim().slice(0,24);}).filter(Boolean).slice(0,8),
+     tags:$("writer-tags").value.split(",").map(function(t){return t.trim().toLowerCase().slice(0,24);}).filter(Boolean).slice(0,8),
      language:$("writer-language").value,completion_status:$("writer-completion").value,
      content_rating:$("writer-rating").value,content_notes:notes,cover_url:uploaded||null,
      content:data[0].content,chapters:data.map(function(c,index){return {chapter_number:index+1,title:c.title,content:c.content,word_count:safeWordCount(c.content)};}),
