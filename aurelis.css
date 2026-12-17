@@ -1953,3 +1953,11 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 @media(max-width:820px){.ah-hero-grid{grid-template-columns:1fr}.ah-feature{max-width:520px}.ah-story-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ah-studio-grid{grid-template-columns:1fr}.ah-write-inner{align-items:start;flex-direction:column}}
 @media(max-width:600px){.ah-story-grid,.ah-author-grid{grid-template-columns:1fr}.ah-story-card{padding:11px 11px 17px}.ah-cover{min-height:220px}.ah-section-head{align-items:start;flex-direction:column;gap:12px}.ah-ticker .wrap{justify-content:flex-start}.ah-profile-hero{grid-template-columns:1fr;gap:12px}.ah-profile-avatar{width:86px;height:86px;font-size:2.4rem}.ah-profile-work{grid-template-columns:1fr auto;gap:8px}.ah-work-type{grid-column:1/-1}.ah-profile-work b{font-size:1.25rem}.ah-studio-heading{flex-direction:column}.ah-editor-row{grid-template-columns:1fr}.ah-footer .wrap{align-items:flex-start;flex-direction:column}}
 @media(prefers-reduced-motion:reduce){.ah-button,.ah-story-card,.ah-author-card{transition:none}}
+
+/* Preserve work-card layout when the global shelf controls attach save actions. */
+.ah-story-grid>.aurelis-work-row{display:flex;flex-direction:column;align-items:stretch;min-width:0}
+.ah-story-grid .aurelis-work-link{display:block;width:100%;min-width:0}
+.ah-story-grid .aurelis-save-btn{align-self:flex-start;margin:10px 0 0 2px}
+.ah-profile-work-list>.aurelis-work-row{display:block;border-bottom:1px solid var(--aurelis-line)}
+.ah-profile-work-list>.aurelis-work-row .ah-profile-work{border-bottom:0}
+.ah-profile-work-list .aurelis-save-btn{margin:0 0 15px 5px}
