@@ -768,3 +768,118 @@ a.work:hover .work-cover, a.item:hover .work-cover {
 @media (prefers-reduced-motion: reduce) {
   .hero-art { animation:none; }
 }
+
+
+/* AURELIS AMBIENT MOTION — a quiet layer of movement across the house. */
+body {
+  position: relative;
+  isolation: isolate;
+}
+.aurelis-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.aurelis-atmosphere::before,
+.aurelis-atmosphere::after {
+  content: "";
+  position: absolute;
+  width: min(58vw, 700px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(28px);
+  opacity: .22;
+  will-change: transform;
+}
+.aurelis-atmosphere::before {
+  top: -24%;
+  left: -18%;
+  background: radial-gradient(circle, rgba(172,128,80,.19), rgba(172,128,80,0) 68%);
+  animation: aurelis-light-drift 32s ease-in-out infinite alternate;
+}
+.aurelis-atmosphere::after {
+  right: -22%;
+  bottom: -35%;
+  background: radial-gradient(circle, rgba(147,103,98,.13), rgba(147,103,98,0) 70%);
+  animation: aurelis-light-drift 38s ease-in-out -11s infinite alternate-reverse;
+}
+.aurelis-mote,
+.aurelis-paper-fleck {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.aurelis-mote {
+  left: var(--x);
+  top: var(--y);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--aurelis-gold);
+  opacity: .2;
+  box-shadow: 0 0 9px rgba(172,128,80,.34);
+  animation: aurelis-mote-drift var(--duration) ease-in-out var(--delay) infinite alternate;
+}
+.aurelis-paper-fleck {
+  left: var(--x);
+  top: var(--y);
+  width: 13px;
+  height: 5px;
+  border: 1px solid rgba(172,128,80,.15);
+  border-radius: 1px;
+  background: rgba(255,250,242,.28);
+  opacity: .18;
+  animation: aurelis-page-drift var(--duration) ease-in-out var(--delay) infinite;
+}
+@keyframes aurelis-light-drift {
+  from { transform: translate3d(-2%, 0, 0) scale(.96); }
+  to { transform: translate3d(8%, 10%, 0) scale(1.08); }
+}
+@keyframes aurelis-mote-drift {
+  from { transform: translate3d(0, 0, 0); opacity: .08; }
+  to { transform: translate3d(var(--drift), -26px, 0); opacity: .34; }
+}
+@keyframes aurelis-page-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(var(--tilt)); opacity: .08; }
+  50% { transform: translate3d(var(--drift), -34px, 0) rotate(calc(var(--tilt) + 12deg)); opacity: .25; }
+}
+
+/* Small responses make the existing interface feel tactile without changing its layout. */
+.button:active,
+.reader-tool:active,
+.menu-toggle:active {
+  transform: translateY(1px) scale(.985);
+}
+.work-arrow {
+  transition: transform .22s ease, color .22s ease;
+}
+a.work:hover .work-arrow {
+  transform: translate(3px, -3px);
+  color: var(--aurelis-rose);
+}
+.hero-card .card-bottom a {
+  transition: color .2s ease, letter-spacing .2s ease;
+}
+.hero-card .card-bottom a:hover {
+  letter-spacing: .035em;
+}
+body.aurelis-story .aurelis-paper-fleck { display: none; }
+body.aurelis-story .aurelis-mote { opacity: .07; }
+
+@media (max-width: 680px) {
+  .aurelis-atmosphere::before,
+  .aurelis-atmosphere::after { width: 88vw; opacity: .16; }
+  .aurelis-paper-fleck { opacity: .12; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurelis-atmosphere::before,
+  .aurelis-atmosphere::after,
+  .aurelis-mote,
+  .aurelis-paper-fleck { animation: none !important; }
+  .aurelis-mote,
+  .aurelis-paper-fleck { opacity: .08; }
+}
