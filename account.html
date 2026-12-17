@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#202f57">
-<meta name="description" content="Connect your Quiet Scribe ID to AURELIS.">
-<title>Quiet Scribe ID | AURELIS</title>
+<meta name="description" content="Create or access your Quiet Scribe ID from AURELIS.">
+<title>Create or Sign in | AURELIS</title>
 <link rel="icon" type="image/svg+xml" href="aurelis-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="aurelis.css?v=20261217-guest-entry1">
@@ -21,18 +21,23 @@
 </div></header>
 <main id="main-content"><div class="aurelis-auth-wrap">
 <section class="aurelis-auth-card" aria-labelledby="auth-title">
-<p class="aurelis-auth-eyebrow">Welcome to the literary house</p>
-<h1 id="auth-title">Find your <em>place here.</em></h1>
-<p class="aurelis-auth-intro">Already use The Quiet Scribe? Choose the same Google account. New here? You can create your shared identity with Google, or simply enter as a guest.</p>
+<p class="aurelis-auth-eyebrow">A new beginning, or a familiar return</p>
+<h1 id="auth-title">Make yourself <em>at home.</em></h1>
+<p class="aurelis-auth-intro">You do not need to have used The Quiet Scribe before. Start your Quiet Scribe ID right here in AURELIS, then use the same Google account there whenever you are ready.</p>
 <div class="aurelis-qid-entry" id="quiet-id-entry">
 <span class="aurelis-qid-mark" aria-hidden="true">✦</span>
-<p class="aurelis-qid-label">YOUR ACCOUNT</p>
-<h2>Sign in or create your ID</h2>
-<p class="aurelis-qid-copy">Continue with Google. Use the same account on The Quiet Scribe to carry one identity between both spaces.</p>
+<div class="aurelis-id-mode" role="group" aria-label="Choose account action">
+<button type="button" id="qid-new" aria-pressed="true">I'm new here</button>
+<button type="button" id="qid-existing" aria-pressed="false">I already have an ID</button>
+</div>
+<p class="aurelis-qid-label" id="qid-label">CREATE YOUR QUIET SCRIBE ID</p>
+<h2 id="qid-heading">Start fresh with AURELIS.</h2>
+<p class="aurelis-qid-copy" id="qid-copy">Choose a Google account to create your ID. No previous Quiet Scribe account is needed.</p>
 <div id="quiet-google-button" class="aurelis-qid-google"></div>
+<p class="aurelis-qid-provider-note" id="qid-provider-note">Your new ID will use this Google identity on both creative spaces.</p>
 <div class="aurelis-auth-divider"><span>or</span></div>
 <button class="aurelis-guest-button" id="continue-guest" type="button">Continue as Guest</button>
-<p class="aurelis-qid-provider-note">Guests can explore and read. Sign in to unlock your personal shelf and reading progress.</p>
+<p class="aurelis-qid-provider-note">Guests can explore and read. Sign in whenever you are ready to unlock your personal shelf and reading progress.</p>
 </div>
 <section class="aurelis-auth-user" id="signed-in-panel" hidden aria-live="polite">
 <img id="user-avatar" alt="" width="64" height="64" hidden>
