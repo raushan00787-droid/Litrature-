@@ -8,9 +8,9 @@
 <title>Quiet Scribe ID | AURELIS</title>
 <link rel="icon" type="image/svg+xml" href="aurelis-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="aurelis.css?v=20261217-auth-polish1">
+<link rel="stylesheet" href="aurelis.css?v=20261217-guest-entry1">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="aurelis.js?v=20261217-core2" defer></script>
+<script src="aurelis.js?v=20261217-guest-entry1" defer></script>
 </head>
 <body class="aurelis-account-page">
 <header><div class="wrap nav">
@@ -21,16 +21,18 @@
 </div></header>
 <main id="main-content"><div class="aurelis-auth-wrap">
 <section class="aurelis-auth-card" aria-labelledby="auth-title">
-<p class="aurelis-auth-eyebrow">One identity · Two creative spaces</p>
-<h1 id="auth-title">Your <em>Quiet Scribe ID.</em></h1>
-<p class="aurelis-auth-intro">Use the same Google account you use in The Quiet Scribe. Your familiar identity will open your personal space in AURELIS too.</p>
+<p class="aurelis-auth-eyebrow">Welcome to the literary house</p>
+<h1 id="auth-title">Find your <em>place here.</em></h1>
+<p class="aurelis-auth-intro">Already use The Quiet Scribe? Choose the same Google account. New here? You can create your shared identity with Google, or simply enter as a guest.</p>
 <div class="aurelis-qid-entry" id="quiet-id-entry">
 <span class="aurelis-qid-mark" aria-hidden="true">✦</span>
-<p class="aurelis-qid-label">QUIET SCRIBE ID</p>
-<h2>Continue with Quiet Scribe ID</h2>
-<p class="aurelis-qid-copy">Choose the same Google account you use in The Quiet Scribe.</p>
+<p class="aurelis-qid-label">YOUR ACCOUNT</p>
+<h2>Sign in or create your ID</h2>
+<p class="aurelis-qid-copy">Continue with Google. Use the same account on The Quiet Scribe to carry one identity between both spaces.</p>
 <div id="quiet-google-button" class="aurelis-qid-google"></div>
-<p class="aurelis-qid-provider-note">The same Google sign-in used by The Quiet Scribe.</p>
+<div class="aurelis-auth-divider"><span>or</span></div>
+<button class="aurelis-guest-button" id="continue-guest" type="button">Continue as Guest</button>
+<p class="aurelis-qid-provider-note">Guests can explore and read. Sign in to unlock your personal shelf and reading progress.</p>
 </div>
 <section class="aurelis-auth-user" id="signed-in-panel" hidden aria-live="polite">
 <img id="user-avatar" alt="" width="64" height="64" hidden>
@@ -48,5 +50,5 @@
 <p class="aurelis-auth-note">The same Google identity is used by both sites. Your sign-in profile is remembered separately in each browser site, while your shelf and reading data remain on this device for now.</p>
 <a class="aurelis-auth-back" href="index.html">← Return to the house</a>
 </section></div></main>
-<script src="aurelis-auth.js" defer></script>
+<script src="aurelis-auth.js?v=20261217-guest-entry1" defer></script>
 </body></html>
