@@ -166,7 +166,8 @@ function getLocalProfile(){
   if(stored)return Object.assign({},google,stored);
  }catch(e){}
  var raw=String(google.name||google.email||"writer").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,18)||"writer";
- return {sub:google.sub,name:google.name||"AURELIS Writer",email:google.email||"",picture:google.picture||"",display_name:google.name||"AURELIS Writer",username:raw+"_"+String(google.sub).slice(-4).toLowerCase(),bio:""};
+ var generated={sub:google.sub,name:google.name||"AURELIS Writer",email:google.email||"",picture:google.picture||"",display_name:google.name||"AURELIS Writer",username:raw+"_"+String(Math.floor(1000+Math.random()*9000)),bio:""};
+ saveLocalProfile(generated);return generated;
 }
 function saveLocalProfile(profile){
  localStorage.setItem(localProfileKey(profile.sub),JSON.stringify({
