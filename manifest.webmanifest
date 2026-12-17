@@ -1,7 +1,7 @@
 {
-  "name": "Aurelis | Independent Literary House",
-  "short_name": "Aurelis",
-  "description": "A quiet digital house for stories, poetry, essays and written worlds.",
+  "name": "AURELIS | Two-author literary house",
+  "short_name": "AURELIS",
+  "description": "Stories, poems and ideas by Raushan Raj and Anushka.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
