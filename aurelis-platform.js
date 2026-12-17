@@ -494,7 +494,7 @@ function loadLocalWriter(){
  setText("writer-author-name",(profile.display_name||profile.name)+" · @"+profile.username);
  var avatar=$("writer-avatar");if(avatar){avatar.textContent=(profile.display_name||"W").charAt(0).toUpperCase();}
  var notice=make("aside","platform-local-notice");
- notice.append(make("strong","","LOCAL WRITING MODE"),make("p","","You can prepare stories and save private drafts on this device. Public publishing, cloud backups and cover uploads activate after AURELIS Cloud is connected."));
+ notice.append(make("strong","","LOCAL WRITING MODE"),make("p","","You can prepare stories, save private drafts and keep an optimised cover on this device. Public publishing, cloud backups and synced cover uploads activate after AURELIS Cloud is connected."));
  var hero=$("writer-app").querySelector(".platform-author-strip");
  if(hero&&!$("local-writer-notice")){notice.id="local-writer-notice";hero.insertAdjacentElement("afterend",notice);}
  var params=new URLSearchParams(location.search),localId=params.get("local")||"",all=getLocalDrafts(profile.sub);
