@@ -494,6 +494,8 @@ function loadLocalWriter(){
   setText("writer-form-label","LOCAL PRIVATE DRAFT");setText("writer-save-state","Saved on this device");
  }else setText("writer-save-state","Not saved yet · Local mode");
  function countWords(text){return (String(text||"").trim().match(/\S+/g)||[]).length;}
+ function showLocalCover(source){var preview=$("writer-cover-preview");if(!preview)return;preview.replaceChildren();if(source){var image=make("img","");image.src=source;image.alt="Local story cover";preview.appendChild(image);}else preview.append(make("span","","✦"),make("small","","ADD COVER"));}
+ showLocalCover(localCoverData);
  function readChapters(){
   return Array.prototype.slice.call($("writer-chapters").querySelectorAll(".platform-chapter-card")).map(function(card,index){
    return {title:card.querySelector(".platform-chapter-title").value.trim()||("Chapter "+(index+1)),content:card.querySelector(".platform-chapter-content").value};
