@@ -102,3 +102,31 @@ create policy "Authors can delete their own stories"
   on public.aurelis_stories for delete
   to authenticated
   using (author_id = (select auth.uid()));
+
+ 
+-- Reader reports. Platform administrators review pending reports in the Supabase Dashboard.
+create table if not exists public.aurelis_story_reports (
+  id uuid primary key default gen_random_uuid(),
+  story_id uuid not null references public.aurelis_stories(id) on delete cascade,
+  reporter_id uuid not null references auth.users(id) on delete cascade,
+  reason text not null check (reason in ('copyright', 'harassment', 'private_information', 'unsafe_content', 'other')),
+  details text not null default '' check (char_length(details) <= 500),
+  status text not null default 'pending' check (status in ('pending', 'reviewed', 'dismissed')),
+  created_at timestamptz not null default now()
+);
+
+alter table public.aurelis_story_reports enable row level security;
+revoke all on public.aurelis_story_reports from anon, authenticated;
+grant insert, select on public.aurelis_story_reports to authenticated;
+
+drop policy if exists "Readers can submit a report as themselves" on public.aurelis_story_reports;
+create policy "Readers can submit a report as themselves"
+  on public.aurelis_story_reports for insert
+  to authenticated
+  with check (reporter_id = (select auth.uid()));
+
+drop policy if exists "Readers can view their own reports" on public.aurelis_story_reports;
+create policy "Readers can view their own reports"
+  on public.aurelis_story_reports for select
+  to authenticated
+  using (reporter_id = (select auth.uid()));
