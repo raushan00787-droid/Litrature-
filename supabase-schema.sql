@@ -130,3 +130,96 @@ create policy "Readers can view their own reports"
   on public.aurelis_story_reports for select
   to authenticated
   using (reporter_id = (select auth.uid()));
+
+ 
+-- =========================================================
+-- AURELIS FEATURE PACK: chapters, cover metadata, shelves,
+-- reading progress and follows. Safe to run more than once.
+-- =========================================================
+alter table public.aurelis_stories
+  add column if not exists cover_url text,
+  add column if not exists language text not null default 'English',
+  add column if not exists content_rating text not null default 'Teen',
+  add column if not exists completion_status text not null default 'Ongoing',
+  add column if not exists chapters jsonb not null default '[]'::jsonb,
+  add column if not exists updated_at timestamptz not null default now();
+
+create index if not exists aurelis_stories_search_idx
+  on public.aurelis_stories using gin (
+    to_tsvector('simple', coalesce(title,'') || ' ' || coalesce(summary,'') || ' ' || coalesce(category,''))
+  );
+
+create table if not exists public.aurelis_shelf (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  story_id uuid not null references public.aurelis_stories(id) on delete cascade,
+  saved_at timestamptz not null default now(),
+  primary key(user_id, story_id)
+);
+alter table public.aurelis_shelf enable row level security;
+revoke all on public.aurelis_shelf from anon, authenticated;
+grant select, insert, delete on public.aurelis_shelf to authenticated;
+drop policy if exists "Readers manage their own shelf" on public.aurelis_shelf;
+create policy "Readers manage their own shelf" on public.aurelis_shelf
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create table if not exists public.aurelis_reading_progress (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  story_id uuid not null references public.aurelis_stories(id) on delete cascade,
+  chapter_index integer not null default 0 check (chapter_index >= 0),
+  progress_percent integer not null default 0 check (progress_percent between 0 and 100),
+  updated_at timestamptz not null default now(),
+  primary key(user_id, story_id)
+);
+alter table public.aurelis_reading_progress enable row level security;
+revoke all on public.aurelis_reading_progress from anon, authenticated;
+grant select, insert, update, delete on public.aurelis_reading_progress to authenticated;
+drop policy if exists "Readers manage their own progress" on public.aurelis_reading_progress;
+create policy "Readers manage their own progress" on public.aurelis_reading_progress
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create table if not exists public.aurelis_follows (
+  follower_id uuid not null references auth.users(id) on delete cascade,
+  author_id uuid not null references public.aurelis_profiles(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(follower_id, author_id),
+  check (follower_id <> author_id)
+);
+alter table public.aurelis_follows enable row level security;
+revoke all on public.aurelis_follows from anon, authenticated;
+grant select, insert, delete on public.aurelis_follows to authenticated;
+drop policy if exists "Members manage their own follows" on public.aurelis_follows;
+create policy "Members manage their own follows" on public.aurelis_follows
+  for all to authenticated
+  using (follower_id = (select auth.uid()))
+  with check (follower_id = (select auth.uid()));
+
+-- Public cover images; uploads are restricted to the signed-in user's folder.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('aurelis-covers', 'aurelis-covers', true, 3145728, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do update set public = true, file_size_limit = 3145728,
+  allowed_mime_types = array['image/jpeg','image/png','image/webp'];
+
+drop policy if exists "Public can view AURELIS covers" on storage.objects;
+create policy "Public can view AURELIS covers" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'aurelis-covers');
+
+drop policy if exists "Members upload covers to their own folder" on storage.objects;
+create policy "Members upload covers to their own folder" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'aurelis-covers' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "Members update covers in their own folder" on storage.objects;
+create policy "Members update covers in their own folder" on storage.objects
+  for update to authenticated
+  using (bucket_id = 'aurelis-covers' and (storage.foldername(name))[1] = (select auth.uid())::text)
+  with check (bucket_id = 'aurelis-covers' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+drop policy if exists "Members delete covers in their own folder" on storage.objects;
+create policy "Members delete covers in their own folder" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'aurelis-covers' and (storage.foldername(name))[1] = (select auth.uid())::text);
