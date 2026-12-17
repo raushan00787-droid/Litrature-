@@ -781,7 +781,7 @@ body {
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
-  contain: strict;
+  contain: layout paint style;
 }
 .aurelis-atmosphere::before,
 .aurelis-atmosphere::after {
