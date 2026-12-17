@@ -241,6 +241,13 @@ function loadLocalMyId(){
   });
  }
  if(filter)filter.oninput=renderDrafts;
+ var idNav=document.querySelector(".platform-id-subnav");
+ if(idNav){
+  var links=Array.prototype.slice.call(idNav.querySelectorAll("a"));
+  function markIdSection(){var hash=location.hash||"#my-id-stories-panel";links.forEach(function(link){var active=link.getAttribute("href")===hash;link.classList.toggle("active",active);if(active)link.setAttribute("aria-current","location");else link.removeAttribute("aria-current");});}
+  links.forEach(function(link){link.addEventListener("click",function(){markIdSection();});});
+  window.addEventListener("hashchange",markIdSection);markIdSection();
+ }
  renderDrafts();
 
  function localWorks(){
@@ -584,6 +591,11 @@ function loadLocalWriter(){
  var localAutosaveTimer=0;
  $("writer-form").addEventListener("input",function(){clearTimeout(localAutosaveTimer);localAutosaveTimer=setTimeout(function(){if($("writer-title").value.trim().length>=3)saveDraft(true);},1600);});
  $("writer-form").onsubmit=function(e){e.preventDefault();saveDraft(false);};
+ document.addEventListener("keydown",function(event){
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){
+   event.preventDefault();saveDraft(false);
+  }
+ });
  $("writer-publish").onclick=function(){
   saveDraft(false).then(function(){status("writer-status","Your draft is saved locally. Public publishing is locked until the secure cloud backend is configured.","warning");});
  };
