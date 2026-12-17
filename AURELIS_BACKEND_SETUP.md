@@ -1,37 +1,52 @@
 # AURELIS community publishing backend
 
-AURELIS now has a Wattpad-style community publishing interface: every signed-in account gets its own author ID, private drafts and public story shelf. Raushan Raj and Anushka remain the creators of the AURELIS platform; they are not hard-coded as the author of every upload.
+AURELIS is a Wattpad-inspired community publishing platform with its own warm editorial interface. Raushan Raj and Anushka are the platform creators; members sign in with their own Google identity and publish under their own AURELIS author ID.
 
-## What this backend uses
+## Backend services
 
-- Supabase Auth + Postgres with Row Level Security.
-- The existing Quiet Scribe Google OAuth Web Client, so the same Google identity can be used.
-- The public Supabase project URL and anon/publishable key in `aurelis-platform-config.js`.
+- Supabase Auth for the Google identity session.
+- Supabase Postgres with Row Level Security for profiles, stories, chapters, saved shelves, reading progress, follows, likes and private reports.
+- Supabase Storage for public story covers and profile images.
+- The existing Quiet Scribe Google OAuth Web Client, so the same Google account can be used in both creative spaces.
 
-The browser never receives a Supabase service-role/secret key or a Google client secret.
+The browser receives only the Supabase Project URL and anon/publishable key. Never place a Supabase secret/service-role key or Google client secret in this repository.
 
 ## Setup checklist
 
 1. Create a Supabase project.
-2. Open **SQL Editor** and run the complete contents of `supabase-schema.sql`.
-3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://raushan00787-droid.github.io/Litrature-/` and add `https://raushan00787-droid.github.io/Litrature-/**` to the Redirect URLs allowlist. Keep the exact production URL rather than adding broad wildcard domains.
-4. In Supabase **Authentication → Providers → Google**, enable Google and configure it with the existing Quiet Scribe OAuth Web Client ID and its client secret. Enter that secret only in Supabase; never put it in this repository or send it in chat.
-5. In Google Cloud Console, keep the existing AURELIS JavaScript origin:
+2. Open **SQL Editor** and run the full, latest `supabase-schema.sql`. This creates the profile/story tables and the feature tables for bookmarks, reading progress, follows, story reports, aggregate likes and cover storage. It is safe to re-run after later schema updates.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://raushan00787-droid.github.io/Litrature-/` and add `https://raushan00787-droid.github.io/Litrature-/**` to the Redirect URLs allowlist.
+4. In Supabase **Authentication → Providers → Google**, enable Google and configure it with the existing Quiet Scribe OAuth Web Client ID and its client secret. Enter the client secret only in Supabase Dashboard. Do not put it in this repository or send it in chat.
+5. In Google Cloud Console, keep this AURELIS value under **Authorized JavaScript origins**:
    `https://raushan00787-droid.github.io`
 6. Add the Supabase callback URL shown by the Supabase Google provider setup to the Google OAuth client's **Authorized redirect URIs**. It will look like:
    `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
    Keep Quiet Scribe's existing origin and redirect URI too.
 7. In Supabase **Project Settings → API**, copy the Project URL and the anon/publishable key into `aurelis-platform-config.js`. These are public browser values. Do not use a service-role/secret key.
-8. Save the config file to GitHub and deploy the AURELIS Pages site.
+8. Save the config file to GitHub and deploy the AURELIS Pages site. Refresh the site after the deployment finishes.
 
-## Publishing model
+## Identity and security
 
-- Anyone can browse public stories and search without signing in.
-- A Google/Quiet Scribe ID is exchanged for a Supabase Auth session before private account actions.
-- Each account gets its own AURELIS username/profile.
-- Drafts are private to the account.
-- Publishing makes a story public in Discover and on the author's ID page.
-- Signed-in readers can submit private story reports. Review pending reports in the Supabase Dashboard; there is not yet a public-facing moderator console.
-- Row Level Security enforces ownership in the database. Hiding a button in the browser is not the security boundary.
+AURELIS uses Google Identity Services to obtain a Google ID token, then exchanges it for a Supabase Auth session. The sign-in flow uses a one-time nonce: the hashed value is sent to Google and the original value is passed to Supabase for verification. Keep nonce validation enabled. Do not enable “Skip nonce check” as a workaround.
 
-Before opening community registration widely, review the community guidelines and set a moderation process. Until a real Supabase project is configured, the interface clearly stays in setup/preview mode and does not pretend a local browser draft is publicly published.
+The database enforces row ownership using Row Level Security:
+- Readers can view published stories.
+- Writers can view and manage their own drafts and stories.
+- Every story's author ID is assigned from the signed-in Supabase user, not from a selectable author-name field.
+- Each member manages only their own saved shelf, reading progress, follows and likes.
+- Story reports are private to the reporter and platform operators.
+- Cover/profile uploads are limited to the signed-in user's storage folder.
+
+## Current feature set
+
+- Mobile bottom navigation: Home, Discover, Write, Library and My ID.
+- Home search, public story discovery, genre filters, search by story/author/tags and sorting.
+- Individual author IDs, editable display name, username, bio and profile photo.
+- Story metadata: title, description, genre, tags, language, completion status, reader rating, content notes and optional cover.
+- Multi-chapter editor, word count, local recovery backup, private drafts and public publishing.
+- Public story reader with chapter navigation, reading font controls, night mode and reading progress.
+- Save to My Shelf, author follows, story likes and private reader reports.
+
+Before opening community registration widely, review submissions and set a moderation process. Pending reports can be reviewed in Supabase Dashboard; a dedicated public-facing moderation console and comment system are not included yet.
+
+Until a real Supabase project is configured and its public values are added to `aurelis-platform-config.js`, the interface remains in setup mode. The frontend code being deployed does not mean cloud publishing is already live.
