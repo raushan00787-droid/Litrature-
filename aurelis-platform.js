@@ -150,9 +150,80 @@ async function loadDiscover(){
  var initial=new URLSearchParams(location.search).get("q")||"";
  input.value=initial;run();
 }
+function getLocalGoogleProfile(){
+ try{
+  if(localStorage.getItem("quietScribeMode")!=="google")return null;
+  var profile=JSON.parse(localStorage.getItem("quietScribeGoogleProfile")||"null");
+  return profile&&profile.sub?profile:null;
+ }catch(e){return null;}
+}
+function localProfileKey(sub){return "aurelis:local-profile:v1:"+sub;}
+function localDraftKey(sub){return "aurelis:local-author-drafts:v1:"+sub;}
+function getLocalProfile(){
+ var google=getLocalGoogleProfile();if(!google)return null;
+ try{
+  var stored=JSON.parse(localStorage.getItem(localProfileKey(google.sub))||"null");
+  if(stored)return Object.assign({},google,stored);
+ }catch(e){}
+ var raw=String(google.name||google.email||"writer").toLowerCase().replace(/[^a-z0-9]+/g,"_").replace(/^_+|_+$/g,"").slice(0,18)||"writer";
+ return {sub:google.sub,name:google.name||"AURELIS Writer",email:google.email||"",picture:google.picture||"",display_name:google.name||"AURELIS Writer",username:raw+"_"+String(google.sub).slice(-4).toLowerCase(),bio:""};
+}
+function saveLocalProfile(profile){
+ localStorage.setItem(localProfileKey(profile.sub),JSON.stringify({
+  display_name:profile.display_name,username:profile.username,bio:profile.bio||""
+ }));
+}
+function getLocalDrafts(sub){
+ try{var drafts=JSON.parse(localStorage.getItem(localDraftKey(sub))||"[]");return Array.isArray(drafts)?drafts:[];}
+ catch(e){return [];}
+}
+function saveLocalDrafts(sub,drafts){
+ localStorage.setItem(localDraftKey(sub),JSON.stringify(drafts));
+}
+function loadLocalMyId(){
+ var gate=$("my-id-gate"),app=$("my-id-app"),profile=getLocalProfile();
+ if(!profile){show("my-id-gate",true);show("my-id-app",false);status("my-id-status","Sign in with Google first. You can explore AURELIS without an account, but your personal ID needs a sign-in.","warning");return;}
+ show("my-id-gate",false);show("my-id-app",true);
+ setText("my-id-name",profile.display_name||profile.name);
+ setText("my-id-handle","@"+profile.username+" · LOCAL ID");
+ var avatar=$("my-id-avatar");
+ if(avatar){avatar.replaceChildren();if(profile.picture){var image=make("img","");image.src=profile.picture;image.alt="";avatar.appendChild(image);}else avatar.textContent=(profile.display_name||"A").charAt(0).toUpperCase();}
+ $("profile-display-name").value=profile.display_name||profile.name||"";
+ $("profile-username").value=profile.username||"";
+ $("profile-bio").value=profile.bio||"";
+ var drafts=getLocalDrafts(profile.sub),published=drafts.filter(function(d){return d.status==="published";});
+ setText("my-id-stats",published.length+" public · "+drafts.length+" local drafts · this device only");
+ var host=$("my-id-stories");host.replaceChildren();
+ if(!drafts.length)messageBox(host,"Your writing shelf is empty. Start your first story.");
+ drafts.sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0);}).forEach(function(d){
+  var row=make("div","platform-my-story"),copy=make("div","");
+  copy.append(make("strong","",d.title||"Untitled draft"),make("small","",String(d.category||"Fiction")+" · "+(d.status==="published"?"Local preview":"Private local draft")));
+  var link=make("a","platform-link","Continue editing");link.href="write.html?local="+encodeURIComponent(d.id);
+  row.append(copy,link);host.appendChild(row);
+ });
+ ["my-id-saved","my-id-progress","my-id-following"].forEach(function(id){
+  var area=$(id);if(area)messageBox(area,"This section syncs across devices after cloud publishing is configured.");
+ });
+ var url=new URL("profile.html?u="+encodeURIComponent(profile.username),location.href).href;
+ var profileLink=$("public-profile-link");if(profileLink){profileLink.href="#";profileLink.setAttribute("aria-disabled","true");profileLink.textContent="Public profile unlocks after cloud setup";}
+ var copy=$("copy-profile-link");if(copy){copy.disabled=true;copy.textContent="Cloud setup required";}
+ var note=make("aside","platform-local-notice");
+ note.append(make("strong","","LOCAL AUTHOR ID · THIS DEVICE"),make("p","","Google identity is recognised, so you can set up your author name and prepare private drafts here. Your ID, drafts and cover files are not uploaded or visible to other readers until AURELIS Cloud is connected."));
+ var hero=$("my-id-app").querySelector(".platform-my-hero");
+ if(hero&&!$("local-id-notice")){note.id="local-id-notice";hero.insertAdjacentElement("afterend",note);}
+ var form=$("profile-form");
+ if(form)form.onsubmit=function(event){
+  event.preventDefault();
+  var display=$("profile-display-name").value.trim(),username=$("profile-username").value.trim().toLowerCase(),bio=$("profile-bio").value.trim();
+  if(display.length<2||!/^[a-z0-9_]{3,24}$/.test(username)){status("profile-status","Use a display name of at least 2 characters and a username with 3–24 letters, numbers or underscores.","error");return;}
+  profile.display_name=display;profile.username=username;profile.bio=bio;saveLocalProfile(profile);
+  setText("my-id-name",display);setText("my-id-handle","@"+username+" · LOCAL ID");
+  status("profile-status","Local author profile saved on this device. It is not public yet.","success");
+ };
+}
 async function loadMyId(){
  var gate=$("my-id-gate"),app=$("my-id-app");
- if(!configured){show("my-id-gate",true);show("my-id-app",false);status("my-id-status","Google sign-in can identify you on this device, but the cloud database is not connected yet. Complete the backend setup to activate your permanent author ID.","warning");return;}
+ if(!configured){loadLocalMyId();return;}
  try{
   var user=await getUser();
   if(!user){show("my-id-gate",true);show("my-id-app",false);return;}
