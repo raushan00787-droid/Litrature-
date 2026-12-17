@@ -140,6 +140,7 @@ alter table public.aurelis_stories
   add column if not exists cover_url text,
   add column if not exists language text not null default 'English',
   add column if not exists content_rating text not null default 'Teen',
+  add column if not exists content_notes text[] not null default '{}',
   add column if not exists completion_status text not null default 'Ongoing',
   add column if not exists chapters jsonb not null default '[]'::jsonb,
   add column if not exists updated_at timestamptz not null default now();
