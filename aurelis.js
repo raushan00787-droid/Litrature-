@@ -781,4 +781,30 @@
   }
   aurelisRenderContinue();
 
+
+  /* Installable app shell and offline-ready reading status. */
+  if (document.querySelector("footer") && !document.querySelector(".aurelis-connection")) {
+    var connectionStatus=document.createElement("span");
+    connectionStatus.className="aurelis-connection";
+    connectionStatus.setAttribute("role","status");
+    connectionStatus.textContent=navigator.onLine ? "Connecting your reading space…" : "Offline mode";
+    var footerHost=document.querySelector("footer .footer-inner, footer .wrap");
+    if(footerHost)footerHost.appendChild(connectionStatus);
+    function updateConnectionStatus(){
+      connectionStatus.textContent=navigator.onLine ? "Online · your shelf is saved on this device" : "Offline · cached pages remain available";
+      connectionStatus.classList.toggle("is-offline",!navigator.onLine);
+    }
+    window.addEventListener("online",updateConnectionStatus);
+    window.addEventListener("offline",updateConnectionStatus);
+    updateConnectionStatus();
+    if("serviceWorker" in navigator && (location.protocol==="https:" || location.hostname==="localhost")){
+      navigator.serviceWorker.register("./aurelis-sw.js",{scope:"./"}).then(function(){
+        connectionStatus.textContent=navigator.onLine ? "Offline reading enabled" : "Offline reading available";
+        connectionStatus.classList.add("is-ready");
+      }).catch(function(){
+        connectionStatus.textContent=navigator.onLine ? "Online reading" : "Offline mode";
+      });
+    }
+  }
+
 })();
