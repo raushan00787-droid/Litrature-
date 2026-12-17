@@ -429,7 +429,7 @@ function loadLocalWriter(){
   reader.readAsDataURL(file);
   status("writer-cover-status","Preview only. Cloud upload becomes available after backend setup.","warning");
  };
- async function saveDraft(){
+ async function saveDraft(silent){
   var title=$("writer-title").value.trim(),data=readChapters();
   if(title.length<3){status("writer-status","Add a title of at least 3 characters before saving.","error");$("writer-title").focus();return;}
   var draft={
@@ -450,12 +450,14 @@ function loadLocalWriter(){
    localId=draft.id;$("writer-story-id").value=localId;
    if(!new URLSearchParams(location.search).has("local"))history.replaceState(null,"","write.html?local="+encodeURIComponent(localId));
    setText("writer-form-label","LOCAL PRIVATE DRAFT");setText("writer-save-state","Saved on this device · "+new Date().toLocaleTimeString());
-   status("writer-status","Private draft saved on this device. It is not uploaded or public.","success");
+   if(!silent)status("writer-status","Private draft saved on this device. It is not uploaded or public.","success");
   }catch(e){status("writer-status","This browser could not save the draft. Try exporting or shortening large text.","error");}
  }
- $("writer-form").onsubmit=function(e){e.preventDefault();saveDraft();};
+ var localAutosaveTimer=0;
+ $("writer-form").addEventListener("input",function(){clearTimeout(localAutosaveTimer);localAutosaveTimer=setTimeout(function(){if($("writer-title").value.trim().length>=3)saveDraft(true);},1600);});
+ $("writer-form").onsubmit=function(e){e.preventDefault();saveDraft(false);};
  $("writer-publish").onclick=function(){
-  saveDraft().then(function(){status("writer-status","Your draft is saved locally. Public publishing is locked until the secure cloud backend is configured.","warning");});
+  saveDraft(false).then(function(){status("writer-status","Your draft is saved locally. Public publishing is locked until the secure cloud backend is configured.","warning");});
  };
  var exportButton=$("writer-export");
  if(exportButton)exportButton.onclick=function(){
