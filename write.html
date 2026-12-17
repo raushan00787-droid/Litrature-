@@ -1,17 +1,60 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#172a3c"><meta name="description" content="Write, save drafts and publish stories under your own AURELIS author ID."><title>Write | AURELIS</title>
-<link rel="icon" type="image/svg+xml" href="aurelis-icon.svg"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="aurelis.css?v=20261217-wattpad3">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="aurelis-platform-config.js?v=20261217-wattpad3"></script><script src="aurelis.js?v=20261217-wattpad3" defer></script><script src="aurelis-platform.js?v=20261217-wattpad3" defer></script></head>
-<body class="author-house-page" data-platform="writer"><header><div class="wrap nav"><a class="logo" href="index.html">AURELIS</a><nav class="links" aria-label="Main navigation"><a href="index.html">Home</a><a href="discover.html">Discover</a><a href="my-id.html">My ID</a><a class="nav-cta" href="write.html">＋ Write</a></nav></div></header>
-<main><div class="wrap platform-page"><span class="ah-overline">THE WRITER'S DESK</span><h1>Your words.<br><em>Your byline.</em></h1><p class="platform-intro">Every story is published under the AURELIS ID you're signed in with. Save a private draft or publish it to the community shelves.</p>
-<section class="platform-gate" id="writer-gate"><h2>Sign in to start writing.</h2><p id="writer-gate-status">Your private drafts and published stories belong to your account.</p><a class="ah-button ah-button-primary" href="account.html?return=write.html">Sign in with Google ↗</a><p><a class="wp-inline-link" href="AURELIS_BACKEND_SETUP.md">Publishing setup guide</a></p></section>
-<section id="writer-app" hidden><div class="platform-my-hero"><div class="platform-avatar">✎</div><div><span class="ah-overline">PUBLISHING AS</span><h2 id="writer-author-name">Your author ID</h2><p class="platform-handle">Only your account can edit this story.</p></div><a class="ah-text-link" href="my-id.html">My ID ↗</a></div>
-<div class="platform-guidelines"><strong>Community writing guidelines</strong><p>Publish work you created or have permission to share. Keep private details about yourself and others out of public stories. Harassment, threats and harmful instructions may be removed.</p></div><form id="writer-form" class="platform-form"><div class="ah-overline" id="writer-form-label">NEW STORY</div><input type="hidden" id="writer-story-id">
-<label for="writer-title">Story title</label><input id="writer-title" maxlength="140" required placeholder="Give your story a name">
-<label for="writer-summary">Description</label><textarea id="writer-summary" rows="3" maxlength="500" placeholder="A short description that invites readers in."></textarea>
-<div class="platform-form-row"><div><label for="writer-category">Genre</label><select id="writer-category"><option>Fiction</option><option>Fantasy</option><option>Romance</option><option>Mystery</option><option>Science Fiction</option><option>Poetry</option><option>Essay</option><option>Slice of Life</option><option>Other</option></select></div><div><label for="writer-tags">Tags (comma separated)</label><input id="writer-tags" maxlength="160" placeholder="friendship, school, adventure"></div></div>
-<label for="writer-content">Your story</label><textarea id="writer-content" class="platform-editor" rows="18" required placeholder="Begin writing here…"></textarea>
-<div class="platform-form-actions"><button type="submit" class="ah-button ah-button-quiet">Save private draft</button><button type="button" id="writer-publish" class="ah-button ah-button-primary">Publish story ↗</button><a id="writer-view-story" class="ah-button ah-button-quiet" href="#" hidden>View published story</a></div>
-<p id="writer-word-count" class="platform-status">0 words</p><p id="writer-status" class="platform-status" role="status"></p><p id="writer-published-note" class="platform-status"></p></form>
-</section></div></main><footer class="ah-footer"><div class="wrap"><a class="logo" href="index.html">AURELIS</a><span>Created by <strong>Raushan Raj & Anushka</strong></span><span>© 2026 · Read. Write. Belong.</span></div></footer></body></html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172a3c"><meta name="description" content="Write, organise, save and publish stories under your own AURELIS author ID.">
+<title>Write | AURELIS</title>
+<link rel="icon" type="image/svg+xml" href="aurelis-icon.svg"><link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="aurelis.css?v=20261217-wattpad3">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="aurelis-platform-config.js?v=20261217-wattpad3"></script>
+<script src="aurelis.js?v=20261217-wattpad3" defer></script><script src="aurelis-platform.js?v=20261217-wattpad3" defer></script>
+</head><body class="author-house-page" data-platform="writer">
+<header><div class="wrap nav"><a class="logo" href="index.html">AURELIS</a><nav class="links" aria-label="Main navigation"><a href="index.html">Home</a><a href="discover.html">Discover</a><a href="my-id.html">My ID</a><a class="nav-cta" href="write.html">＋ Write</a></nav></div></header>
+<main><div class="wrap platform-page platform-write-page">
+<div class="platform-write-heading"><div><span class="ah-overline">THE WRITER'S DESK</span><h1>Build a world.<br><em>One chapter at a time.</em></h1><p class="platform-intro">Your work is always published under the AURELIS ID you're signed in with. Shape the book, organise chapters and choose when it's ready for readers.</p></div><a href="my-id.html" class="ah-text-link">← Back to My ID</a></div>
+<section class="platform-gate" id="writer-gate"><h2>Your writing desk is waiting.</h2><p id="writer-gate-status">Sign in to create a story, save private drafts and publish under your own byline.</p><a class="ah-button ah-button-primary" href="account.html?return=write.html">Continue with Google ↗</a><p><a class="wp-inline-link" href="AURELIS_BACKEND_SETUP.md">Backend setup guide</a></p></section>
+<section id="writer-app" hidden>
+<div class="platform-author-strip"><div class="platform-avatar" id="writer-avatar">✎</div><div><span class="ah-overline">PUBLISHING AS</span><h2 id="writer-author-name">Your author ID</h2><p>Only your account can edit this manuscript.</p></div><a class="ah-text-link" href="my-id.html">My ID ↗</a></div>
+<div class="platform-editor-layout">
+<aside class="platform-editor-sidebar">
+<section class="platform-panel platform-cover-panel"><div class="platform-panel-kicker">YOUR BOOK COVER</div>
+<div class="platform-cover-preview" id="writer-cover-preview"><span>✦</span><small>ADD COVER</small></div>
+<label class="platform-upload-button" for="writer-cover-file">Choose cover image</label><input id="writer-cover-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+<p class="platform-help">JPG, PNG or WebP · Max 3 MB. A cover is optional for drafts, recommended before publishing.</p><p id="writer-cover-status" class="platform-status" role="status"></p>
+</section>
+<section class="platform-panel platform-checklist"><div class="platform-panel-kicker">PUBLISHING CHECKLIST</div>
+<div class="platform-check-item" id="check-title"><i>01</i><span>Story title</span><b>○</b></div>
+<div class="platform-check-item" id="check-summary"><i>02</i><span>Description</span><b>○</b></div>
+<div class="platform-check-item" id="check-chapter"><i>03</i><span>First chapter</span><b>○</b></div>
+<div class="platform-check-item" id="check-credit"><i>04</i><span>Original work confirmation</span><b>○</b></div>
+</section>
+</aside>
+<section class="platform-editor-main">
+<form id="writer-form" class="platform-form">
+<div class="platform-form-top"><div><span class="ah-overline" id="writer-form-label">NEW STORY</span><p id="writer-save-state">Not saved yet</p></div><span id="writer-word-count" class="platform-word-count">0 words</span></div>
+<input type="hidden" id="writer-story-id">
+<div class="platform-form-section"><div class="platform-form-section-head"><span>01</span><h2>Story details</h2></div>
+<label for="writer-title">Story title <span class="platform-required">*</span></label><input id="writer-title" maxlength="140" required placeholder="Give your story a memorable name">
+<label for="writer-summary">Description / blurb <span class="platform-required">*</span></label><textarea id="writer-summary" rows="4" maxlength="500" required placeholder="A short introduction that makes a reader curious…"></textarea><div class="platform-field-meta"><span>Shown on your story card</span><span id="writer-summary-count">0 / 500</span></div>
+<div class="platform-form-row"><div><label for="writer-category">Genre</label><select id="writer-category"><option>Fiction</option><option>Fantasy</option><option>Romance</option><option>Mystery</option><option>Science Fiction</option><option>Adventure</option><option>Slice of Life</option><option>Poetry</option><option>Essay</option><option>Other</option></select></div><div><label for="writer-language">Language</label><select id="writer-language"><option>English</option><option>Hindi</option><option>Hinglish</option><option>Urdu</option><option>Other</option></select></div></div>
+<label for="writer-tags">Tags <span class="platform-optional">Optional · up to 8</span></label><input id="writer-tags" maxlength="180" placeholder="friendship, school, adventure"><p class="platform-help">Separate tags with commas. Use clear words readers might search for.</p>
+<div class="platform-form-row"><div><label for="writer-completion">Story status</label><select id="writer-completion"><option>Ongoing</option><option>Completed</option><option>On hiatus</option></select></div><div><label for="writer-rating">Reader rating</label><select id="writer-rating"><option>Everyone</option><option>Teen</option></select></div></div>
+<fieldset class="platform-content-notes"><legend>Content notes <span class="platform-optional">Optional</span></legend><label><input type="checkbox" name="writer-note" value="Mild violence"> Mild violence</label><label><input type="checkbox" name="writer-note" value="Strong language"> Strong language</label><label><input type="checkbox" name="writer-note" value="Sensitive themes"> Sensitive themes</label></fieldset>
+</div>
+<div class="platform-form-section"><div class="platform-form-section-head"><span>02</span><h2>Chapters</h2><button type="button" id="writer-add-chapter" class="platform-secondary-button">＋ Add chapter</button></div>
+<p class="platform-help">Write in chapters. You can save the book as a private draft and return to it later.</p>
+<div id="writer-chapters" class="platform-chapters"></div>
+</div>
+<div class="platform-form-section"><div class="platform-form-section-head"><span>03</span><h2>Before publishing</h2></div>
+<label class="platform-confirm"><input type="checkbox" id="writer-original-confirm"><span>I created this work or have permission to publish it. I have removed private information about myself and other people.</span></label>
+<p class="platform-help">Published stories appear in Discover and on your public author ID. Drafts remain private to your account.</p>
+</div>
+<div class="platform-submit-area">
+<div class="platform-form-actions"><button type="submit" id="writer-save" class="ah-button ah-button-quiet">Save private draft</button><button type="button" id="writer-publish" class="ah-button ah-button-primary">Publish story ↗</button><a id="writer-view-story" class="ah-button ah-button-quiet" href="#" hidden>View story ↗</a></div>
+<p id="writer-status" class="platform-status" role="status" aria-live="polite"></p><p id="writer-published-note" class="platform-status"></p>
+</div>
+</form>
+</section></div>
+<div class="platform-guidelines"><strong>AURELIS community guidelines</strong><p>Publish your own work, respect other writers, avoid harassment and keep private details private. Stories may be reported by readers and reviewed by the platform team.</p></div>
+</section></div></main>
+<footer class="ah-footer"><div class="wrap"><a class="logo" href="index.html">AURELIS</a><span>Created by <strong>Raushan Raj & Anushka</strong></span><span>© 2026 · Read. Write. Belong.</span></div></footer>
+</body></html>
