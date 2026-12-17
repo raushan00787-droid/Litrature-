@@ -6,7 +6,7 @@
 var GOOGLE_CLIENT_ID="385405941998-7m2k8s6ghgdui067u9quq9n651j6vu0u.apps.googleusercontent.com",PROFILE_KEY="quietScribeGoogleProfile",MODE_KEY="quietScribeMode";
 var $=function(id){return document.getElementById(id);};
 var entry=$("quiet-id-entry"),host=$("quiet-google-button"),status=$("auth-status");
-var panel=$("signed-in-panel"),signout=$("signout-button"),continueLink=$("continue-link");
+var panel=$("signed-in-panel"),signout=$("signout-button"),continueLink=$("continue-link"),guestButton=$("continue-guest");
 var ready=false,rendered=false;
 function setStatus(message,state){status.textContent=message||"";status.dataset.state=state||"info";}
 function syncAccountNav(label){document.querySelectorAll(".aurelis-account-link").forEach(function(link){link.textContent=label;});}
@@ -25,6 +25,7 @@ function returnTarget(){
  }catch(e){return "index.html";}
 }
 function showSignedIn(profile){
+ localStorage.setItem("aurelisAccessMode","member");
  entry.hidden=true;panel.hidden=false;syncAccountNav("Quiet ID");
  $("user-name").textContent=profile.name||"Quiet Scribe reader";
  $("user-email").textContent=profile.email||"Google identity connected";
@@ -44,7 +45,7 @@ function credentialResponse(response){
   var issuer=payload.iss==="https://accounts.google.com"||payload.iss==="accounts.google.com";
   if(!issuer||payload.aud!==GOOGLE_CLIENT_ID||!payload.sub||Number(payload.exp)*1000<=Date.now())throw new Error("This Google identity could not be matched to the Quiet Scribe sign-in.");
   var profile={sub:String(payload.sub),name:String(payload.name||""),email:String(payload.email||""),picture:String(payload.picture||"")};
-  localStorage.setItem(MODE_KEY,"google");localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));
+  localStorage.setItem(MODE_KEY,"google");localStorage.setItem(PROFILE_KEY,JSON.stringify(profile));localStorage.setItem("aurelisAccessMode","member");
   if(profile.name)localStorage.setItem("quietScribeDisplayName",profile.name);
   showSignedIn(profile);
  }catch(e){console.error("Quiet Scribe ID sign-in failed:",e);setStatus(e.message||"Sign-in could not be completed.","error");}
@@ -68,8 +69,12 @@ function waitForGoogle(attempt){
  if(attempt<20)window.setTimeout(function(){waitForGoogle(attempt+1);},300);
  else setStatus("Google sign-in is unavailable right now. Check your connection and try again.","error");
 }
+if(guestButton)guestButton.addEventListener("click",function(){
+ localStorage.setItem("aurelisAccessMode","guest");
+ window.location.href=returnTarget();
+});
 if(signout)signout.addEventListener("click",function(){
- localStorage.removeItem(MODE_KEY);localStorage.removeItem(PROFILE_KEY);
+ localStorage.removeItem(MODE_KEY);localStorage.removeItem(PROFILE_KEY);localStorage.removeItem("aurelisAccessMode");
  panel.hidden=true;entry.hidden=false;host.replaceChildren();rendered=false;syncAccountNav("Sign in");
  setStatus("You have signed out of AURELIS on this device.","success");
  if(ready)renderGoogleButton();else waitForGoogle(0);
