@@ -481,7 +481,7 @@ function loadLocalWriter(){
  var hero=$("writer-app").querySelector(".platform-author-strip");
  if(hero&&!$("local-writer-notice")){notice.id="local-writer-notice";hero.insertAdjacentElement("afterend",notice);}
  var params=new URLSearchParams(location.search),localId=params.get("local")||"",all=getLocalDrafts(profile.sub);
- var current=all.find(function(d){return d.id===localId;})||null;
+ var current=all.find(function(d){return d.id===localId;})||null,localCoverData=current&&current.cover_data_url?current.cover_data_url:"";
  var chapters=current&&Array.isArray(current.chapters)&&current.chapters.length?current.chapters.map(function(ch){return {title:ch.title||"",content:ch.content||""};}):[{title:"Chapter 1",content:""}];
  $("writer-story-id").value=localId;
  if(current){
@@ -534,9 +534,16 @@ function loadLocalWriter(){
  $("writer-cover-file").onchange=function(){
   var file=this.files&&this.files[0];if(!file)return;
   if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024){status("writer-cover-status","Choose a JPG, PNG or WebP image under 3 MB.","error");this.value="";return;}
-  var reader=new FileReader();reader.onload=function(){var preview=$("writer-cover-preview");preview.replaceChildren();var img=make("img","");img.src=reader.result;img.alt="Temporary cover preview";preview.appendChild(img);};
+  var reader=new FileReader();reader.onload=function(){
+   var image=new Image();image.onload=function(){
+    var scale=Math.min(1,900/Math.max(image.width,image.height)),canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+    var context=canvas.getContext("2d");context.drawImage(image,0,0,canvas.width,canvas.height);
+    try{localCoverData=canvas.toDataURL("image/webp",.78);}catch(e){localCoverData=reader.result;}
+    showLocalCover(localCoverData);status("writer-cover-status","Optimised cover saved with your local draft on this device.","success");
+   };image.onerror=function(){status("writer-cover-status","This image could not be previewed. Try another file.","error");};image.src=reader.result;
+  };
   reader.readAsDataURL(file);
-  status("writer-cover-status","Preview only. Cloud upload becomes available after backend setup.","warning");
  };
  async function saveDraft(silent){
   var title=$("writer-title").value.trim(),data=readChapters();
@@ -548,7 +555,7 @@ function loadLocalWriter(){
    language:$("writer-language").value,completion_status:$("writer-completion").value,
    content_rating:$("writer-rating").value,
    content_notes:Array.prototype.slice.call(document.querySelectorAll('input[name="writer-note"]:checked')).map(function(n){return n.value;}),
-   original_confirmed:$("writer-original-confirm").checked,
+   original_confirmed:$("writer-original-confirm").checked,cover_data_url:localCoverData,
    chapters:data.map(function(ch){return {title:ch.title,content:ch.content,word_count:countWords(ch.content)};}),
    status:"draft",updated_at:Date.now(),storage:"local"
   };
