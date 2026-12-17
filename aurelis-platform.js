@@ -110,6 +110,15 @@ async function fetchPublished(query,limit,category,sort){
  stories.forEach(function(s){s.aurelis_profiles=byId[s.author_id]||null;});
  return stories;
 }
+async function loadLibrary(){
+ var host=$("library-community-stories");if(!host)return;
+ if(!configured){messageBox(host,"Community stories will appear here after AURELIS Cloud is connected. The founding shelves above remain open.");return;}
+ try{
+  var stories=await fetchPublished("",9);host.replaceChildren();
+  if(!stories.length){messageBox(host,"The community shelf is waiting for its first published story.");return;}
+  stories.forEach(function(story){host.appendChild(storyCard(story,false));});
+ }catch(e){messageBox(host,"Community stories could not load right now.");console.error(e);}
+}
 async function loadHome(){
  var input=$("home-search"),form=$("home-search-form");
  if(form)form.addEventListener("submit",function(e){e.preventDefault();location.href="discover.html?q="+encodeURIComponent(input?input.value.trim():"");});
@@ -972,6 +981,7 @@ async function loadPublicProfile(){
 }
 async function boot(){
  if(page==="home")await loadHome();
+ if(page==="library")await loadLibrary();
  if(page==="discover")await loadDiscover();
  if(page==="my-id")await loadMyId();
  if(page==="writer")await loadWriter();
