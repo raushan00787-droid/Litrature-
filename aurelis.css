@@ -1805,3 +1805,11 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 @media(max-width:520px) {
   .aurelis-guest-button { min-height:44px; }
 }
+
+
+/* AURELIS · New ID / returning ID choice */
+.aurelis-id-mode{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 17px;padding:4px;border:1px solid rgba(29,43,58,.1);border-radius:5px;background:rgba(32,56,79,.055)}
+.aurelis-id-mode button{min-height:42px;padding:7px 8px;border:1px solid transparent;border-radius:3px;color:var(--aurelis-muted);background:transparent;font:700 .62rem/1.3 var(--aurelis-sans);cursor:pointer;transition:color .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease}
+.aurelis-id-mode button[aria-pressed="true"]{border-color:rgba(172,128,80,.45);color:var(--aurelis-blue-deep);background:#fffaf2;box-shadow:0 2px 8px rgba(29,43,58,.07)}
+.aurelis-id-mode button:hover{color:var(--aurelis-blue)}
+@media(max-width:420px){.aurelis-id-mode button{font-size:.57rem;padding-inline:5px}}
