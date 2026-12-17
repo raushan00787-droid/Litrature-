@@ -1,6 +1,6 @@
 /* AURELIS offline shell. Version bump when core assets change. */
 "use strict";
-var CACHE_NAME = "aurelis-shell-v16";
+var CACHE_NAME = "aurelis-shell-v17";
 var APP_FILES = [
   "./",
   "./index.html",
@@ -22,11 +22,11 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis-platform.js?v=20261217-wattpad2",
-  "./aurelis-platform-config.js?v=20261217-wattpad2",
-  "./aurelis-auth.js?v=20261217-wattpad2",
-  "./aurelis.css?v=20261217-wattpad2",
-  "./aurelis.js?v=20261217-wattpad2",
+  "./aurelis-platform.js?v=20261217-wattpad3",
+  "./aurelis-platform-config.js?v=20261217-wattpad3",
+  "./aurelis-auth.js?v=20261217-wattpad3",
+  "./aurelis.css?v=20261217-wattpad3",
+  "./aurelis.js?v=20261217-wattpad3",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",
   "./manifest.webmanifest"
@@ -53,30 +53,24 @@ self.addEventListener("fetch",function(event){
   var url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
   if(url.pathname.endsWith("/aurelis-platform-config.js")){
-    event.respondWith(
-      fetch(request).then(function(response){
-        if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
-        return response;
-      }).catch(function(){return caches.match(request);})
-    );
+    event.respondWith(fetch(request).then(function(response){
+      if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
+      return response;
+    }).catch(function(){return caches.match(request);}));
     return;
   }
   if(request.mode==="navigate"){
-    event.respondWith(
-      fetch(request).then(function(response){
-        if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
-        return response;
-      }).catch(function(){return caches.match(request).then(function(cached){return cached||caches.match("./index.html");});})
-    );
+    event.respondWith(fetch(request).then(function(response){
+      if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
+      return response;
+    }).catch(function(){return caches.match(request).then(function(cached){return cached||caches.match("./index.html");});}));
     return;
   }
-  event.respondWith(
-    caches.match(request).then(function(cached){
-      var network=fetch(request).then(function(response){
-        if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
-        return response;
-      });
-      return cached||network.catch(function(){return caches.match(request);});
-    })
-  );
+  event.respondWith(caches.match(request).then(function(cached){
+    var network=fetch(request).then(function(response){
+      if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
+      return response;
+    });
+    return cached||network.catch(function(){return caches.match(request);});
+  }));
 });
