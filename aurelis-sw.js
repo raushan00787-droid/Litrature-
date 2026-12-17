@@ -1,6 +1,6 @@
 /* AURELIS offline shell. Version bump when core assets change. */
 "use strict";
-var CACHE_NAME = "aurelis-shell-v15";
+var CACHE_NAME = "aurelis-shell-v16";
 var APP_FILES = [
   "./",
   "./index.html",
@@ -22,11 +22,11 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis-platform.js?v=20261217-wattpad1",
-  "./aurelis-platform-config.js?v=20261217-wattpad1",
-  "./aurelis-auth.js?v=20261217-wattpad1",
-  "./aurelis.css?v=20261217-wattpad1",
-  "./aurelis.js?v=20261217-wattpad1",
+  "./aurelis-platform.js?v=20261217-wattpad2",
+  "./aurelis-platform-config.js?v=20261217-wattpad2",
+  "./aurelis-auth.js?v=20261217-wattpad2",
+  "./aurelis.css?v=20261217-wattpad2",
+  "./aurelis.js?v=20261217-wattpad2",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",
   "./manifest.webmanifest"
@@ -52,6 +52,15 @@ self.addEventListener("fetch",function(event){
   if(request.method!=="GET")return;
   var url=new URL(request.url);
   if(url.origin!==self.location.origin)return;
+  if(url.pathname.endsWith("/aurelis-platform-config.js")){
+    event.respondWith(
+      fetch(request).then(function(response){
+        if(response&&response.ok){var copy=response.clone();caches.open(CACHE_NAME).then(function(cache){cache.put(request,copy);});}
+        return response;
+      }).catch(function(){return caches.match(request);})
+    );
+    return;
+  }
   if(request.mode==="navigate"){
     event.respondWith(
       fetch(request).then(function(response){
