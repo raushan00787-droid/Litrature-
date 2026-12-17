@@ -2068,3 +2068,44 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 .platform-report-form select,.platform-report-form textarea{width:100%;padding:11px 12px;border:1px solid var(--aurelis-line);background:#fffdf8;color:var(--aurelis-ink);font:500 .86rem/1.5 var(--aurelis-sans)}
 .platform-report-form textarea{resize:vertical}
 .platform-report-form button{margin-top:15px}
+
+/* AURELIS mobile dock: persistent Home / Discover / Write / Library / My ID */
+.aurelis-bottom-nav{display:none}
+@media(max-width:860px){
+  body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+  .aurelis-bottom-nav{
+    position:fixed;z-index:1200;left:0;right:0;bottom:0;
+    display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:end;gap:2px;
+    padding:8px 8px calc(8px + env(safe-area-inset-bottom));
+    border-top:1px solid rgba(31,48,62,.16);
+    background:rgba(249,245,237,.96);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+    box-shadow:0 -8px 28px rgba(24,39,52,.09);
+  }
+  .aurelis-tab{
+    position:relative;display:flex;min-width:0;min-height:51px;
+    flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    border-radius:9px;color:var(--aurelis-muted);
+    font:700 .55rem/1.2 var(--aurelis-sans);letter-spacing:.025em;
+    text-decoration:none; -webkit-tap-highlight-color:transparent;
+  }
+  .aurelis-tab-icon{display:grid;place-items:center;min-width:26px;min-height:25px;font:400 1.35rem/1 var(--aurelis-serif)}
+  .aurelis-tab-label{white-space:nowrap}
+  .aurelis-tab.active{color:var(--aurelis-blue-deep)}
+  .aurelis-tab.active:before{content:"";position:absolute;top:0;width:19px;height:2px;border-radius:2px;background:var(--aurelis-rose)}
+  .aurelis-tab-featured .aurelis-tab-icon{
+    width:44px;height:38px;margin-top:-17px;border:1px solid rgba(255,250,242,.35);
+    border-radius:13px;background:var(--aurelis-blue-deep);color:#fffaf2;
+    box-shadow:0 5px 12px rgba(24,39,52,.18);font:400 1.55rem/1 var(--aurelis-sans)
+  }
+  .aurelis-tab-featured.active:before{display:none}
+  .aurelis-tab-featured .aurelis-tab-label{color:var(--aurelis-blue-deep)}
+  .menu-toggle{min-height:42px}
+}
+@media(max-width:380px){
+  .aurelis-bottom-nav{padding-left:4px;padding-right:4px}
+  .aurelis-tab{font-size:.51rem}
+  .aurelis-tab-icon{font-size:1.22rem}
+}
+@media(prefers-reduced-motion:reduce){.aurelis-tab{transition:none}}
