@@ -1521,3 +1521,24 @@ header .links a.aurelis-nav-action:hover { border-color:#edbfd5; background:rgba
   .aurelis-overlay-backdrop,.aurelis-panel { animation:none; }
   .aurelis-save-btn,.aurelis-result,.aurelis-toast { transition:none; }
 }
+
+.aurelis-connection {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:rgba(255,244,250,.78);
+  font:700 .57rem/1.4 var(--aurelis-sans);
+  letter-spacing:.07em;
+  text-transform:uppercase;
+}
+.aurelis-connection::before {
+  content:"";
+  width:6px;height:6px;flex:0 0 auto;border-radius:50%;
+  background:#b6d6c2;
+  box-shadow:0 0 8px rgba(182,214,194,.45);
+}
+.aurelis-connection.is-offline::before { background:#e7c18d; }
+.aurelis-connection.is-ready::before { background:#b6d6c2; }
+@media(max-width:680px) {
+  .aurelis-connection { font-size:.54rem; }
+}
