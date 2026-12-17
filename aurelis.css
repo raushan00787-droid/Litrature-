@@ -1786,3 +1786,22 @@ body.aurelis-account-page .aurelis-auth-intro{max-width:430px;margin:17px 0 25px
 .aurelis-shelf-lock p{margin-top:10px;color:var(--aurelis-muted);font-size:.85rem;line-height:1.7}
 .aurelis-shelf-lock a{display:inline-flex;min-height:40px;align-items:center;margin-top:16px;padding:0 13px;border:1px solid var(--aurelis-blue);border-radius:3px;color:#fffaf2;background:var(--aurelis-blue);font:700 .62rem/1 var(--aurelis-sans)}
 @media(max-width:520px){body.aurelis-account-page #main-content{padding:18px 0 38px}body.aurelis-account-page .aurelis-auth-wrap{width:calc(100% - 20px)}body.aurelis-account-page .aurelis-auth-card{padding:24px 18px}body.aurelis-account-page .aurelis-auth-card h1{font-size:clamp(2.6rem,11vw,3.45rem)}.aurelis-qid-entry{padding:20px 15px 17px}.aurelis-auth-user{gap:11px}.aurelis-qid-continue{width:100%}}
+
+
+/* AURELIS · Guest entry and open reading */
+.aurelis-guest-button {
+  display:flex;width:100%;min-height:46px;align-items:center;justify-content:center;
+  border:1px solid rgba(29,43,58,.2);border-radius:4px;
+  color:var(--aurelis-blue);background:rgba(255,250,242,.7);
+  font:700 .68rem/1 var(--aurelis-sans);letter-spacing:.06em;
+  cursor:pointer;transition:background .18s ease,border-color .18s ease;
+}
+.aurelis-guest-button:hover { border-color:rgba(172,128,80,.65);background:#fff; }
+.aurelis-qid-provider-note {
+  margin:13px auto 0;color:var(--aurelis-muted);
+  font:500 .66rem/1.65 var(--aurelis-sans);text-align:center;
+}
+body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
+@media(max-width:520px) {
+  .aurelis-guest-button { min-height:44px; }
+}
