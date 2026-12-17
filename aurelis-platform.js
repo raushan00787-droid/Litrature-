@@ -361,9 +361,112 @@ async function loadMyId(){
   };
  }catch(e){show("my-id-gate",true);show("my-id-app",false);status("my-id-status","Could not load your author ID: "+e.message,"error");console.error(e);}
 }
+function loadLocalWriter(){
+ var profile=getLocalProfile();
+ if(!profile){show("writer-gate",true);show("writer-app",false);status("writer-gate-status","Sign in with Google to open your private writing desk. Local drafts stay on this device until cloud publishing is configured.","warning");return;}
+ show("writer-gate",false);show("writer-app",true);
+ setText("writer-author-name",(profile.display_name||profile.name)+" · @"+profile.username);
+ var avatar=$("writer-avatar");if(avatar){avatar.textContent=(profile.display_name||"W").charAt(0).toUpperCase();}
+ var notice=make("aside","platform-local-notice");
+ notice.append(make("strong","","LOCAL WRITING MODE"),make("p","","You can prepare stories and save private drafts on this device. Public publishing, cloud backups and cover uploads activate after AURELIS Cloud is connected."));
+ var hero=$("writer-app").querySelector(".platform-author-strip");
+ if(hero&&!$("local-writer-notice")){notice.id="local-writer-notice";hero.insertAdjacentElement("afterend",notice);}
+ var params=new URLSearchParams(location.search),localId=params.get("local")||"",all=getLocalDrafts(profile.sub);
+ var current=all.find(function(d){return d.id===localId;})||null;
+ var chapters=current&&Array.isArray(current.chapters)&&current.chapters.length?current.chapters.map(function(ch){return {title:ch.title||"",content:ch.content||""};}):[{title:"Chapter 1",content:""}];
+ $("writer-story-id").value=localId;
+ if(current){
+  $("writer-title").value=current.title||"";$("writer-summary").value=current.summary||"";
+  $("writer-category").value=current.category||"Fiction";$("writer-tags").value=(current.tags||[]).join(", ");
+  $("writer-language").value=current.language||"English";$("writer-completion").value=current.completion_status||"Ongoing";
+  $("writer-rating").value=current.content_rating||"Teen";
+  $("writer-original-confirm").checked=!!current.original_confirmed;
+  document.querySelectorAll('input[name="writer-note"]').forEach(function(input){input.checked=(current.content_notes||[]).indexOf(input.value)!==-1;});
+  setText("writer-form-label","LOCAL PRIVATE DRAFT");setText("writer-save-state","Saved on this device");
+ }else setText("writer-save-state","Not saved yet · Local mode");
+ function countWords(text){return (String(text||"").trim().match(/\S+/g)||[]).length;}
+ function readChapters(){
+  return Array.prototype.slice.call($("writer-chapters").querySelectorAll(".platform-chapter-card")).map(function(card,index){
+   return {title:card.querySelector(".platform-chapter-title").value.trim()||("Chapter "+(index+1)),content:card.querySelector(".platform-chapter-content").value};
+  });
+ }
+ function paintCount(){
+  var total=readChapters().reduce(function(n,ch){return n+countWords(ch.content);},0);
+  setText("writer-word-count",total+" words · "+Math.max(1,Math.ceil(total/220))+" min read");
+ }
+ function checkList(){
+  var data=readChapters(),tests=[["check-title",$("writer-title").value.trim().length>=3],["check-summary",$("writer-summary").value.trim().length>=20],["check-chapter",data.length&&data[0].content.trim().length>=30],["check-credit",$("writer-original-confirm").checked]];
+  tests.forEach(function(test){var node=$(test[0]);if(node){node.classList.toggle("is-done",!!test[1]);var mark=node.querySelector("b");if(mark)mark.textContent=test[1]?"✓":"○";}});
+ }
+ function drawChapters(){
+  var host=$("writer-chapters");host.replaceChildren();
+  chapters.forEach(function(ch,index){
+   var card=make("section","platform-chapter-card"),top=make("div","platform-chapter-card-top");
+   top.append(make("strong","","CHAPTER "+(index+1)));
+   var remove=make("button","platform-chapter-remove","Remove");remove.type="button";remove.disabled=chapters.length===1;
+   remove.onclick=function(){chapters=readChapters();chapters.splice(index,1);if(!chapters.length)chapters=[{title:"Chapter 1",content:""}];drawChapters();};
+   top.appendChild(remove);
+   var label=make("label","","Chapter title"),title=make("input","platform-chapter-title");title.value=ch.title||("Chapter "+(index+1));title.maxLength=100;label.appendChild(title);
+   var textLabel=make("label","","Chapter text"),content=make("textarea","platform-chapter-content");content.rows=12;content.value=ch.content||"";content.placeholder="Write your chapter…";textLabel.appendChild(content);
+   var foot=make("div","platform-chapter-card-foot"),word=make("small","platform-chapter-words",countWords(ch.content)+" words");foot.append(word,make("small","","Private local draft"));
+   title.oninput=checkList;content.oninput=function(){word.textContent=countWords(content.value)+" words";paintCount();checkList();};
+   card.append(top,label,textLabel,foot);host.appendChild(card);
+  });
+  paintCount();checkList();
+ }
+ drawChapters();
+ $("writer-add-chapter").onclick=function(){
+  chapters=readChapters();if(chapters.length>=100){status("writer-status","Maximum 100 chapters reached.","error");return;}
+  chapters.push({title:"Chapter "+(chapters.length+1),content:""});drawChapters();
+ };
+ $("writer-title").oninput=checkList;
+ $("writer-summary").oninput=function(){setText("writer-summary-count",this.value.length+" / 500");checkList();};
+ $("writer-original-confirm").onchange=checkList;
+ $("writer-cover-file").onchange=function(){
+  var file=this.files&&this.files[0];if(!file)return;
+  if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3*1024*1024){status("writer-cover-status","Choose a JPG, PNG or WebP image under 3 MB.","error");this.value="";return;}
+  var reader=new FileReader();reader.onload=function(){var preview=$("writer-cover-preview");preview.replaceChildren();var img=make("img","");img.src=reader.result;img.alt="Temporary cover preview";preview.appendChild(img);};
+  reader.readAsDataURL(file);
+  status("writer-cover-status","Preview only. Cloud upload becomes available after backend setup.","warning");
+ };
+ async function saveDraft(){
+  var title=$("writer-title").value.trim(),data=readChapters();
+  if(title.length<3){status("writer-status","Add a title of at least 3 characters before saving.","error");$("writer-title").focus();return;}
+  var draft={
+   id:localId||("local_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7)),
+   title:title,summary:$("writer-summary").value.trim(),category:$("writer-category").value,
+   tags:$("writer-tags").value.split(",").map(function(t){return t.trim().toLowerCase().slice(0,24);}).filter(Boolean).slice(0,8),
+   language:$("writer-language").value,completion_status:$("writer-completion").value,
+   content_rating:$("writer-rating").value,
+   content_notes:Array.prototype.slice.call(document.querySelectorAll('input[name="writer-note"]:checked')).map(function(n){return n.value;}),
+   original_confirmed:$("writer-original-confirm").checked,
+   chapters:data.map(function(ch){return {title:ch.title,content:ch.content,word_count:countWords(ch.content)};}),
+   status:"draft",updated_at:Date.now(),storage:"local"
+  };
+  try{
+   var drafts=getLocalDrafts(profile.sub),index=drafts.findIndex(function(d){return d.id===draft.id;});
+   if(index>=0)drafts[index]=draft;else drafts.unshift(draft);
+   saveLocalDrafts(profile.sub,drafts);
+   localId=draft.id;$("writer-story-id").value=localId;
+   if(!new URLSearchParams(location.search).has("local"))history.replaceState(null,"","write.html?local="+encodeURIComponent(localId));
+   setText("writer-form-label","LOCAL PRIVATE DRAFT");setText("writer-save-state","Saved on this device · "+new Date().toLocaleTimeString());
+   status("writer-status","Private draft saved on this device. It is not uploaded or public.","success");
+  }catch(e){status("writer-status","This browser could not save the draft. Try exporting or shortening large text.","error");}
+ }
+ $("writer-form").onsubmit=function(e){e.preventDefault();saveDraft();};
+ $("writer-publish").onclick=function(){
+  saveDraft().then(function(){status("writer-status","Your draft is saved locally. Public publishing is locked until the secure cloud backend is configured.","warning");});
+ };
+ var exportButton=$("writer-export");
+ if(exportButton)exportButton.onclick=function(){
+  var textContent=readChapters().map(function(ch,index){return ch.title+"\n\n"+ch.content;}).join("\n\n");
+  var blob=new Blob(["# "+$("writer-title").value.trim()+"\n\n"+$("writer-summary").value+"\n\n"+textContent],{type:"text/markdown;charset=utf-8"});
+  var url=URL.createObjectURL(blob),a=make("a","");a.href=url;a.download=(($("writer-title").value.trim()||"aurelis-draft").replace(/[^a-z0-9-_]+/gi,"-"))+".md";a.click();URL.revokeObjectURL(url);
+ };
+}
 async function loadWriter(){
  var gate=$("writer-gate"),app=$("writer-app"),form=$("writer-form");
- if(!configured){show("writer-gate",true);show("writer-app",false);status("writer-gate-status","Your author ID can sign in, but the cloud publishing database is not connected yet. Complete the Supabase setup to save and publish securely.","warning");return;}
+ if(!configured){loadLocalWriter();return;}
  try{
   var user=await getUser();if(!user){show("writer-gate",true);show("writer-app",false);return;}
   var profile=await ensureProfile(user);
