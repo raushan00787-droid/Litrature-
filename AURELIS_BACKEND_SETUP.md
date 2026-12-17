@@ -30,6 +30,7 @@ The browser never receives a Supabase service-role/secret key or a Google client
 - Each account gets its own AURELIS username/profile.
 - Drafts are private to the account.
 - Publishing makes a story public in Discover and on the author's ID page.
+- Signed-in readers can submit private story reports. Review pending reports in the Supabase Dashboard; there is not yet a public-facing moderator console.
 - Row Level Security enforces ownership in the database. Hiding a button in the browser is not the security boundary.
 
-Until a real Supabase project is configured, the interface clearly stays in setup/preview mode and does not pretend a local browser draft is publicly published.
+Before opening community registration widely, review the community guidelines and set a moderation process. Until a real Supabase project is configured, the interface clearly stays in setup/preview mode and does not pretend a local browser draft is publicly published.
