@@ -129,9 +129,19 @@
   if (links) {
     links.id = links.id || "aurelis-primary-links";
     var anchors = Array.prototype.slice.call(links.querySelectorAll("a[href]"));
-    var hasLibraryCta = anchors.some(function (a) { return a.classList.contains("nav-cta"); });
-    var hasScribe = anchors.some(function (a) { return a.href.indexOf("the-quiet-scribe.pages.dev") !== -1; });
-    var hasAccount = anchors.some(function (a) { return a.getAttribute("href") === "account.html"; });
+    anchors.forEach(function (a) {
+      var fileName = (a.getAttribute("href") || "").split("?")[0].split("#")[0];
+      if (fileName === "rooms.html" || a.href.indexOf("the-quiet-scribe.pages.dev") !== -1) a.remove();
+      else if (fileName === "library.html") a.textContent = "Stories";
+    });
+    var hasStudio = !!links.querySelector('a[href="studio.html"]');
+    var hasAccount = !!links.querySelector('a[href="account.html"]');
+    if (!hasStudio) {
+      var studioLink = document.createElement("a");
+      studioLink.href = "studio.html";
+      studioLink.textContent = "Writer Studio";
+      links.appendChild(studioLink);
+    }
     if (!hasAccount) {
       var accountLink = document.createElement("a");
       accountLink.className = "aurelis-account-link";
@@ -140,28 +150,13 @@
       links.appendChild(accountLink);
     }
 
-    if (!hasLibraryCta) {
-      var cta = document.createElement("a");
-      cta.className = "nav-cta";
-      cta.href = "library.html";
-      cta.textContent = "Enter Aurelis ↗";
-      links.appendChild(cta);
-    }
-    if (!hasScribe) {
-      var scribe = document.createElement("a");
-      scribe.href = "https://the-quiet-scribe.pages.dev/";
-      scribe.target = "_blank";
-      scribe.rel = "noopener noreferrer";
-      scribe.textContent = "The Quiet Scribe ↗";
-      links.appendChild(scribe);
-    }
-
     var file = location.pathname.split("/").pop() || "index.html";
     var currentSection = file;
     if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "rooms.html";
     if (file === "the-closest-stranger.html") currentSection = "library.html";
     if (["author-raushan.html", "author-anushka.html"].indexOf(file) !== -1) currentSection = "authors.html";
     if (file === "account.html") currentSection = "account.html";
+    if (file === "studio.html") currentSection = "studio.html";
     Array.prototype.slice.call(links.querySelectorAll("a[href]")).forEach(function (a) {
       try {
         var target = new URL(a.href, location.href);
@@ -222,6 +217,7 @@
     "authors.html": [{label:"Aurelis", href:"index.html"},{label:"Authors", current:true}],
     "author-anushka.html": [{label:"Aurelis", href:"index.html"},{label:"Authors", href:"authors.html"},{label:"Anushka", current:true}],
     "author-raushan.html": [{label:"Aurelis", href:"index.html"},{label:"Authors", href:"authors.html"},{label:"Raushan", current:true}],
+    "studio.html": [{label:"Aurelis", href:"index.html"},{label:"Writer Studio", current:true}],
     "about.html": [{label:"Aurelis", href:"index.html"},{label:"About", current:true}],
     "elsewhere.html": [{label:"Aurelis", href:"index.html"},{label:"Elsewhere", current:true}],
     "the-closest-stranger.html": [{label:"Aurelis", href:"index.html"},{label:"Library", href:"library.html"},{label:"Fiction", href:"fiction.html"},{label:"The Closest Stranger", current:true}]
