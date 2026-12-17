@@ -218,12 +218,16 @@ function loadLocalMyId(){
    var actions=make("div","platform-my-actions");
    var edit=make("a","platform-link","Continue");edit.href="write.html?local="+encodeURIComponent(d.id);
    var exportButton=make("button","platform-link","Export");exportButton.type="button";exportButton.onclick=function(){exportFile((d.title||"aurelis-draft").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".json",{format:"aurelis-draft",version:1,draft:d});};
+   var duplicate=make("button","platform-link","Duplicate");duplicate.type="button";duplicate.onclick=function(){
+    var copy=JSON.parse(JSON.stringify(d));copy.id="local_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,7);copy.title=(d.title||"Untitled story")+" (copy)";copy.status="draft";copy.updated_at=Date.now();
+    var next=drafts.slice();next.unshift(copy);saveDraftList(next);status("local-backup-status","Draft duplicated. Edit the copy without changing the original.","success");
+   };
    var remove=make("button","platform-link platform-danger-link","Delete");remove.type="button";remove.onclick=function(){
     if(!window.confirm("Delete this local draft? This cannot be undone unless you exported a backup."))return;
     saveDraftList(drafts.filter(function(item){return item.id!==d.id;}));
     status("local-backup-status","Draft deleted from this device.","success");
    };
-   actions.append(edit,exportButton,remove);row.append(copy,actions);host.appendChild(row);
+   actions.append(edit,exportButton,duplicate,remove);row.append(copy,actions);host.appendChild(row);
   });
  }
  if(filter)filter.oninput=renderDrafts;
