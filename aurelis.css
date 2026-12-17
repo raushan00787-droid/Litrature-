@@ -2051,3 +2051,10 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 .platform-story-content p{margin:0 0 1.2em}
 @media(max-width:820px){.wp-hero-inner{grid-template-columns:1fr}.wp-hero-side{max-width:500px}.platform-results,.wp-community-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.platform-two-col{grid-template-columns:1fr}.wp-id-band-inner{align-items:start;flex-direction:column}}
 @media(max-width:600px){.wp-hero{padding-top:38px}.wp-search{gap:7px;padding-left:12px}.wp-search button{padding:0 12px}.wp-hero-meta{gap:8px;font-size:.52rem}.wp-hero-side{min-height:300px}.wp-side-art{height:170px}.wp-community-grid,.platform-results{grid-template-columns:1fr}.wp-community-footer{align-items:flex-start;flex-direction:column}.platform-search{flex-direction:column}.platform-my-hero{grid-template-columns:70px 1fr}.platform-avatar{width:68px;height:68px}.platform-my-stats{grid-column:1/-1}.platform-two-col{grid-template-columns:1fr}.platform-form-row{grid-template-columns:1fr}.platform-my-story{align-items:flex-start;flex-direction:column}}
+
+/* Community story bylines */
+.platform-story-meta{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.platform-story-genre{color:var(--aurelis-rose)}
+.platform-story-author{color:var(--aurelis-green);text-decoration:underline;text-decoration-color:rgba(54,90,78,.35);text-underline-offset:3px}
+.platform-story-author:hover{color:var(--aurelis-blue-deep)}
+.platform-story-content{overflow-wrap:anywhere}
