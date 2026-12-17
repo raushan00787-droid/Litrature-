@@ -2224,3 +2224,30 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 .platform-profile-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .platform-profile-links button:disabled{opacity:.45;cursor:not-allowed}
 .platform-submit-area .ah-button{min-height:44px}
+
+/* My ID dashboard: compact personal-workspace navigation and draft tools */
+.platform-dashboard-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:18px 0 10px}
+.platform-dashboard-actions .ah-button{min-height:39px;padding:9px 13px;font-size:.58rem}
+.platform-import-label{cursor:pointer}
+.platform-id-subnav{position:sticky;top:70px;z-index:8;display:flex;gap:6px;overflow-x:auto;margin:10px 0 22px;padding:8px;border:1px solid var(--aurelis-line);background:rgba(249,245,237,.94);backdrop-filter:blur(12px);scrollbar-width:none}
+.platform-id-subnav::-webkit-scrollbar{display:none}
+.platform-id-subnav a{flex:0 0 auto;padding:9px 13px;border-radius:3px;color:var(--aurelis-muted);font:800 .57rem var(--aurelis-sans);letter-spacing:.075em;text-transform:uppercase}
+.platform-id-subnav a:hover,.platform-id-subnav a:focus-visible{background:rgba(32,47,67,.08);color:var(--aurelis-blue-deep)}
+#my-id-stories-panel,#my-id-saved-panel,#my-id-progress-panel,#my-id-following-panel,#my-id-profile-panel{scroll-margin-top:135px}
+.platform-inline-filter{width:100%;min-height:40px;margin:0 0 10px;padding:9px 12px;border:1px solid var(--aurelis-line);background:#fffdf8;color:var(--aurelis-ink);font:500 .8rem var(--aurelis-sans)}
+.platform-draft-management{align-items:flex-start}
+.platform-draft-copy{min-width:0;flex:1}
+.platform-draft-copy strong{overflow-wrap:anywhere}
+.platform-draft-management .platform-my-actions{justify-content:flex-end;gap:10px}
+.platform-danger-link{color:#a34b48}
+.platform-danger-link:hover{text-decoration:underline;text-underline-offset:3px}
+.platform-my-hero{scroll-margin-top:130px}
+#local-backup-status{min-height:18px}
+@media(max-width:620px){
+ .platform-dashboard-actions{display:grid;grid-template-columns:1fr 1fr}
+ .platform-dashboard-actions .ah-button{width:100%;font-size:.54rem}
+ .platform-id-subnav{top:58px;margin-left:-3px;margin-right:-3px}
+ .platform-draft-management{gap:10px}
+ .platform-draft-management .platform-my-actions{justify-content:flex-start;gap:11px}
+ .platform-my-story{padding:13px 0}
+}
