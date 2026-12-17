@@ -107,7 +107,7 @@ async function loadMyId(){
   var profile=await ensureProfile(user);
   setText("my-id-name",profile.display_name);setText("my-id-handle","@"+profile.username);
   var avatar=$("my-id-avatar");
-  if(avatar){if(profile.avatar_url){avatar.src=profile.avatar_url;avatar.hidden=false;}else{avatar.hidden=true;}}
+  if(avatar){avatar.replaceChildren();if(profile.avatar_url){var photo=make("img","", "");photo.src=profile.avatar_url;photo.alt=profile.display_name+" profile photo";avatar.appendChild(photo);}else{avatar.textContent=(profile.display_name||"A").trim().charAt(0).toUpperCase();}}
   $("profile-display-name").value=profile.display_name||"";
   $("profile-username").value=profile.username||"";
   $("profile-bio").value=profile.bio||"";
@@ -155,10 +155,11 @@ async function loadWriter(){
     $("writer-story-id").value=s.id;$("writer-title").value=s.title;$("writer-summary").value=s.summary||"";
     $("writer-category").value=s.category||"Fiction";$("writer-tags").value=(s.tags||[]).join(", ");$("writer-content").value=s.content||"";
     setText("writer-form-label",s.status==="published"?"EDIT PUBLISHED STORY":"EDIT PRIVATE DRAFT");
+    if(s.status==="published"){var existingView=$("writer-view-story");existingView.href=storyUrl(s.id);existingView.hidden=false;$("writer-publish").textContent="Update publication";setText("writer-published-note","This story is already public.");}
    }
   }
   var words=$("writer-content"),wordCount=$("writer-word-count");
-  if(words&&wordCount)words.oninput=function(){wordCount.textContent=(words.value.trim().match(/\S+/g)||[]).length+" words";};
+  if(words&&wordCount){wordCount.textContent=(words.value.trim().match(/\S+/g)||[]).length+" words";words.oninput=function(){wordCount.textContent=(words.value.trim().match(/\S+/g)||[]).length+" words";};}
   form.onsubmit=async function(e){e.preventDefault();await saveStory("draft");};
   $("writer-publish").onclick=function(){saveStory("published");};
   async function saveStory(targetStatus){
@@ -218,6 +219,6 @@ async function boot(){
  if(page==="reader")await loadReader();
  if(page==="profile")await loadPublicProfile();
 }
-if(db){db.auth.onAuthStateChange(function(){if((event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED")&&(page==="my-id"||page==="writer"))setTimeout(boot,0);});}
+if(db){db.auth.onAuthStateChange(function(event){if((event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED")&&(page==="my-id"||page==="writer"))setTimeout(boot,0);});}
 boot();
 })();
