@@ -289,7 +289,7 @@ function loadLocalMyId(){
  if(profileLink){profileLink.href="#";profileLink.setAttribute("aria-disabled","true");profileLink.textContent="Public profile unlocks after cloud setup";}
  var copyProfile=$("copy-profile-link");if(copyProfile){copyProfile.disabled=true;copyProfile.textContent="Cloud setup required";}
  var photoInput=$("profile-avatar-file");if(photoInput)photoInput.disabled=true;
- var photoLabel=document.querySelector('label[for="profile-avatar-file"]');if(photoLabel)photoLabel.hidden=true;
+ var photoLabels=document.querySelectorAll('label[for="profile-avatar-file"]');photoLabels.forEach(function(label){label.hidden=true;});
  var note=make("aside","platform-local-notice");
  note.append(make("strong","","LOCAL AUTHOR ID · THIS DEVICE"),make("p","","Your profile, drafts, saved shelf and reading progress are stored in this browser. Export a backup before clearing browser data or changing devices. Public profiles and cloud sync activate after AURELIS Cloud is connected."));
  var hero=app.querySelector(".platform-my-hero");
