@@ -152,7 +152,7 @@
 
     var file = location.pathname.split("/").pop() || "index.html";
     var currentSection = file;
-    if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "rooms.html";
+    if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "library.html";
     if (file === "the-closest-stranger.html") currentSection = "library.html";
     if (["author-raushan.html", "author-anushka.html"].indexOf(file) !== -1) currentSection = "authors.html";
     if (file === "account.html") currentSection = "account.html";
@@ -389,15 +389,15 @@
   ];
   var AURELIS_INDEX = [
     {title:"Home",kind:"The House",href:"index.html",description:"The entrance to Aurelis."},
-    {title:"Library",kind:"The House",href:"library.html",description:"Browse every work in one catalogue."},
+    {title:"Stories",kind:"The House",href:"library.html",description:"Read the published works by Raushan Raj and Anushka."},
     {title:"Fiction Room",kind:"Room 01",href:"fiction.html",description:"Stories, chapters, characters and worlds."},
     {title:"Poetry Room",kind:"Room 02",href:"poetry.html",description:"Poems, fragments and language."},
     {title:"Ideas Room",kind:"Room 03",href:"ideas.html",description:"Essays, philosophy and reflection."},
     {title:"Archive",kind:"Room 04",href:"archive.html",description:"Older and completed works."},
-    {title:"Rooms",kind:"The House",href:"rooms.html",description:"Choose a space by form of writing."},
-    {title:"Authors",kind:"The House",href:"authors.html",description:"Meet the writers behind the house."},
+    
+    {title:"Authors",kind:"The House",href:"authors.html",description:"Meet the two authors behind AURELIS."},
+    {title:"Writer Studio",kind:"Author workspace",href:"studio.html",description:"Open the local draft desk for AURELIS authors."},
     {title:"About Aurelis",kind:"The House",href:"about.html",description:"The purpose and structure of the literary house."},
-    {title:"Elsewhere",kind:"Beyond Aurelis",href:"elsewhere.html",description:"Other creative spaces connected to Aurelis."},
     {title:"Anushka",kind:"Author",href:"author-anushka.html",description:"Author of The Closest Stranger."},
     {title:"Raushan",kind:"Author",href:"author-raushan.html",description:"Writer and editor at Aurelis."}
   ];
