@@ -1,7 +1,7 @@
 {
-  "name": "AURELIS | Two-author literary house",
+  "name": "AURELIS | Read, Write, Belong",
   "short_name": "AURELIS",
-  "description": "Stories, poems and ideas by Raushan Raj and Anushka.",
+  "description": "Discover stories and publish under your own AURELIS author ID.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
