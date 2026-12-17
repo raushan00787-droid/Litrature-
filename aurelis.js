@@ -640,7 +640,7 @@
     if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==="k") {
       event.preventDefault();aurelisOpenPanel("search");return;
     }
-    if (event.key==="/" && !aurelisPanel.hidden===false && !event.target.closest("input,textarea,select,[contenteditable='true']")) {
+    if (event.key==="/" && aurelisPanel.hidden && !event.target.closest("input,textarea,select,[contenteditable='true']")) {
       event.preventDefault();aurelisOpenPanel("search");
     }
   });
@@ -685,7 +685,8 @@
     resumeButton.addEventListener("click",function(){
       var enterButton=document.getElementById("enter");
       if(enterButton)enterButton.click();
-      var targetPage=savedStory && savedStory.page>1 ? savedStory.page : 1;
+      var latestStory=aurelisProgressFor("closest-stranger");
+      var targetPage=latestStory && latestStory.page>1 ? latestStory.page : 1;
       setTimeout(function(){
         if(window.AurelisReader && typeof window.AurelisReader.goToPage==="function") window.AurelisReader.goToPage(targetPage);
       },1100);
