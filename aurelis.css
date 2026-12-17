@@ -2209,3 +2209,18 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
  .platform-chapter-card textarea{min-height:200px}
  .platform-reader-tools span{width:100%;margin-bottom:3px}
 }
+
+/* Local-first onboarding when cloud publishing is not connected yet */
+.platform-local-notice{
+  margin:18px 0 22px;padding:16px 18px;border-left:3px solid var(--aurelis-gold);
+  background:rgba(233,223,208,.62);color:var(--aurelis-muted);
+  font-size:.82rem;line-height:1.7
+}
+.platform-local-notice strong{
+  display:block;margin-bottom:5px;color:var(--aurelis-blue-deep);
+  font:800 .61rem var(--aurelis-sans);letter-spacing:.11em;text-transform:uppercase
+}
+.platform-local-notice p{margin:0}
+.platform-profile-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.platform-profile-links button:disabled{opacity:.45;cursor:not-allowed}
+.platform-submit-area .ah-button{min-height:44px}
