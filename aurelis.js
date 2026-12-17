@@ -136,7 +136,7 @@
       var accountLink = document.createElement("a");
       accountLink.className = "aurelis-account-link";
       accountLink.href = "account.html";
-      accountLink.textContent = "Sign in";
+      accountLink.textContent = aurelisHasQuietId() ? "Quiet ID" : "Sign in";
       links.appendChild(accountLink);
     }
 
@@ -419,6 +419,17 @@
     try { localStorage.setItem(key, JSON.stringify(value)); return true; }
     catch (error) { return false; }
   }
+  function aurelisQuietIdentity() {
+    if (localStorage.getItem("quietScribeMode") !== "google") return null;
+    var profile = aurelisRead("quietScribeGoogleProfile", null);
+    return profile && typeof profile.sub === "string" && profile.sub ? profile : null;
+  }
+  function aurelisHasQuietId() { return !!aurelisQuietIdentity(); }
+  function aurelisAccountHref(reason) {
+    var returnTo = new URL(location.href);
+    if (reason === "shelf") returnTo.hash = "aurelis-shelf";
+    return "account.html?reason=" + encodeURIComponent(reason || "feature") + "&return=" + encodeURIComponent(returnTo.href);
+  }
   function aurelisWorkById(id) {
     for (var i=0;i<AURELIS_WORKS.length;i++) if (AURELIS_WORKS[i].id===id) return AURELIS_WORKS[i];
     return null;
@@ -445,6 +456,7 @@
     return aurelisProgress()[id] || null;
   }
   function aurelisSaveProgress(work, data) {
+    if (!aurelisHasQuietId()) return;
     var all = aurelisProgress();
     all[work.id] = {
       page:data.page || 0,
@@ -465,21 +477,25 @@
     button.type = "button";
     button.className = compact ? "aurelis-save-btn is-compact" : "aurelis-save-btn";
     button.setAttribute("data-aurelis-save", work.id);
-    button.setAttribute("aria-pressed", aurelisShelf().indexOf(work.id)!==-1 ? "true" : "false");
-    button.textContent = aurelisShelf().indexOf(work.id)!==-1 ? "Saved ✓" : "＋ Save";
-    button.setAttribute("aria-label", (aurelisShelf().indexOf(work.id)!==-1 ? "Remove " : "Save ")+work.title+(aurelisShelf().indexOf(work.id)!==-1 ? " from" : " to")+" My Shelf");
+    var hasId = aurelisHasQuietId();
+    var saved = hasId && aurelisShelf().indexOf(work.id)!==-1;
+    button.setAttribute("aria-pressed", saved ? "true" : "false");
+    button.textContent = saved ? "Saved ✓" : (hasId ? "＋ Save" : "🔒 Sign in to save");
+    button.setAttribute("aria-label", saved ? "Remove " + work.title + " from My Shelf" : (hasId ? "Save " + work.title + " to My Shelf" : "Sign in with your Quiet Scribe ID to save " + work.title));
     return button;
   }
   function aurelisRefreshSaveButtons() {
+    var hasId = aurelisHasQuietId();
     Array.prototype.slice.call(document.querySelectorAll("[data-aurelis-save]")).forEach(function(button){
-      var saved = aurelisShelf().indexOf(button.getAttribute("data-aurelis-save"))!==-1;
-      var work = aurelisWorkById(button.getAttribute("data-aurelis-save"));
+      var id = button.getAttribute("data-aurelis-save");
+      var saved = hasId && aurelisShelf().indexOf(id)!==-1;
+      var work = aurelisWorkById(id);
       button.setAttribute("aria-pressed",String(saved));
-      button.textContent = saved ? "Saved ✓" : "＋ Save";
-      if (work) button.setAttribute("aria-label",(saved?"Remove ":"Save ")+work.title+(saved?" from":" to")+" My Shelf");
+      button.textContent = saved ? "Saved ✓" : (hasId ? "＋ Save" : "🔒 Sign in to save");
+      if (work) button.setAttribute("aria-label",saved ? "Remove " + work.title + " from My Shelf" : (hasId ? "Save " + work.title + " to My Shelf" : "Sign in with your Quiet Scribe ID to save " + work.title));
     });
     document.querySelectorAll("[data-aurelis-shelf-count]").forEach(function(count){
-      count.textContent = String(aurelisShelf().length);
+      count.textContent = String(hasId ? aurelisShelf().length : 0);
     });
   }
   function aurelisAttachSaveControls() {
@@ -597,6 +613,20 @@
   }
   function aurelisRenderShelf() {
     aurelisPanelResults.replaceChildren();
+    if (!aurelisHasQuietId()) {
+      var locked = document.createElement("div");
+      locked.className = "aurelis-shelf-lock";
+      var heading = document.createElement("h3");
+      heading.textContent = "Your shelf begins with a Quiet Scribe ID.";
+      var copy = document.createElement("p");
+      copy.textContent = "Read the house freely. Connect the same identity you use in The Quiet Scribe to save works and keep your personal reading space.";
+      var enter = document.createElement("a");
+      enter.href = aurelisAccountHref("shelf");
+      enter.textContent = "Continue with Quiet Scribe ID ↗";
+      locked.appendChild(heading); locked.appendChild(copy); locked.appendChild(enter);
+      aurelisPanelResults.appendChild(locked);
+      return;
+    }
     var saved = aurelisShelf();
     if (!saved.length) {
       var empty = document.createElement("div");
@@ -664,10 +694,16 @@
 
   aurelisAttachSaveControls();
   aurelisRefreshSaveButtons();
+  if (location.hash === "#aurelis-shelf" && aurelisHasQuietId()) aurelisOpenPanel("shelf");
   document.addEventListener("click",function(event){
     var button=event.target.closest("[data-aurelis-save]");
     if(!button)return;
     event.preventDefault();event.stopPropagation();
+    if (!aurelisHasQuietId()) {
+      aurelisOpenPanel("shelf");
+      aurelisToast("Connect your Quiet Scribe ID to save works.");
+      return;
+    }
     var id=button.getAttribute("data-aurelis-save"),saved=aurelisShelf();
     if(saved.indexOf(id)!==-1){saved=saved.filter(function(value){return value!==id;});aurelisWrite(AURELIS_STORE.shelf,saved);aurelisToast("Removed from My Shelf.");}
     else {saved.push(id);aurelisWrite(AURELIS_STORE.shelf,saved);aurelisToast("Saved to My Shelf.");}
@@ -705,7 +741,7 @@
       },1100);
     });
     tools.appendChild(resumeButton);
-    if(!savedStory || savedStory.page<=1) resumeButton.hidden=true;
+    if(!aurelisHasQuietId() || !savedStory || savedStory.page<=1) resumeButton.hidden=true;
 
     var indicator=document.getElementById("pageIndicator");
     function recordStoryProgress(){
@@ -752,7 +788,7 @@
       var resumeArticle=document.createElement("button");
       resumeArticle.type="button";resumeArticle.className="aurelis-save-btn aurelis-resume-article";
       resumeArticle.textContent=savedScroll && savedScroll.percent>5 ? "Continue from "+savedScroll.percent+"%" : "Reading progress";
-      if(!savedScroll || savedScroll.percent<=5)resumeArticle.hidden=true;
+      if(!aurelisHasQuietId() || !savedScroll || savedScroll.percent<=5)resumeArticle.hidden=true;
       var articleHeading=scrollTarget.querySelector("h2") || scrollTarget;
       articleHeading.insertAdjacentElement("afterend",resumeArticle);
       resumeArticle.addEventListener("click",function(){
@@ -768,6 +804,7 @@
 
   /* One compact "continue reading" surface on the home and library pages. */
   function aurelisRenderContinue(){
+    if (!aurelisHasQuietId()) return;
     var host = pageFile==="index.html" ? document.querySelector(".mini-note") : (pageFile==="library.html" ? document.querySelector("main .back") : null);
     if(!host || document.querySelector(".aurelis-continue"))return;
     var progress=aurelisProgress(),lastId=aurelisRead("aurelis:v2:last-read","");
