@@ -369,4 +369,408 @@
       observer.observe(element);
     });
   }
+
+  /* AURELIS CORE: personal shelf, global discovery and reading continuity. */
+  var AURELIS_STORE = {
+    shelf: "aurelis:v2:shelf",
+    progress: "aurelis:v2:progress",
+    fontSize: "aurelis:v2:font-size",
+    night: "aurelis:v2:night"
+  };
+  var AURELIS_WORKS = [
+    {id:"closest-stranger",title:"The Closest Stranger",author:"Anushka",kind:"Fiction",href:"the-closest-stranger.html",keywords:"novel story long form fiction flora jule"},
+    {id:"final-act",title:"The Final Act",author:"Raushan Raj",kind:"Poetry",href:"poetry.html#final-act-title",keywords:"poem poetry english verse"},
+    {id:"miracle-chosen",title:"The Miracle of Being Chosen",author:"Raushan Raj",kind:"Ideas",href:"ideas.html#the-miracle-of-being-chosen",keywords:"philosophy reflection love kafka essay"}
+  ];
+  var AURELIS_INDEX = [
+    {title:"Home",kind:"The House",href:"index.html",description:"The entrance to Aurelis."},
+    {title:"Library",kind:"The House",href:"library.html",description:"Browse every work in one catalogue."},
+    {title:"Fiction Room",kind:"Room 01",href:"fiction.html",description:"Stories, chapters, characters and worlds."},
+    {title:"Poetry Room",kind:"Room 02",href:"poetry.html",description:"Poems, fragments and language."},
+    {title:"Ideas Room",kind:"Room 03",href:"ideas.html",description:"Essays, philosophy and reflection."},
+    {title:"Archive",kind:"Room 04",href:"archive.html",description:"Older and completed works."},
+    {title:"Rooms",kind:"The House",href:"rooms.html",description:"Choose a space by form of writing."},
+    {title:"Authors",kind:"The House",href:"authors.html",description:"Meet the writers behind the house."},
+    {title:"About Aurelis",kind:"The House",href:"about.html",description:"The purpose and structure of the literary house."},
+    {title:"Elsewhere",kind:"Beyond Aurelis",href:"elsewhere.html",description:"Other creative spaces connected to Aurelis."},
+    {title:"Anushka",kind:"Author",href:"author-anushka.html",description:"Author of The Closest Stranger."},
+    {title:"Raushan",kind:"Author",href:"author-raushan.html",description:"Writer and editor at Aurelis."}
+  ];
+  AURELIS_WORKS.forEach(function (work) {
+    AURELIS_INDEX.unshift({title:work.title,kind:work.kind+" · "+work.author,href:work.href,description:work.keywords});
+  });
+
+  function aurelisRead(key, fallback) {
+    try {
+      var value = localStorage.getItem(key);
+      return value === null ? fallback : JSON.parse(value);
+    } catch (error) { return fallback; }
+  }
+  function aurelisWrite(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch (error) { return false; }
+  }
+  function aurelisWorkById(id) {
+    for (var i=0;i<AURELIS_WORKS.length;i++) if (AURELIS_WORKS[i].id===id) return AURELIS_WORKS[i];
+    return null;
+  }
+  function aurelisResolveWork(href) {
+    try {
+      var url = new URL(href, location.href);
+      var file = url.pathname.split("/").pop();
+      if (file==="the-closest-stranger.html") return aurelisWorkById("closest-stranger");
+      if (file==="poetry.html" && (!url.hash || url.hash==="#final-act-title")) return aurelisWorkById("final-act");
+      if (file==="ideas.html" && (!url.hash || url.hash==="#the-miracle-of-being-chosen")) return aurelisWorkById("miracle-chosen");
+    } catch (error) {}
+    return null;
+  }
+  function aurelisShelf() {
+    var ids = aurelisRead(AURELIS_STORE.shelf, []);
+    return Array.isArray(ids) ? ids.filter(function(id){return !!aurelisWorkById(id);}) : [];
+  }
+  function aurelisProgress() {
+    var value = aurelisRead(AURELIS_STORE.progress, {});
+    return value && typeof value==="object" ? value : {};
+  }
+  function aurelisProgressFor(id) {
+    return aurelisProgress()[id] || null;
+  }
+  function aurelisSaveProgress(work, data) {
+    var all = aurelisProgress();
+    all[work.id] = {
+      page:data.page || 0,
+      total:data.total || 0,
+      percent:data.percent || 0,
+      updated:Date.now(),
+      title:work.title,
+      author:work.author,
+      kind:work.kind,
+      href:work.href
+    };
+    aurelisWrite(AURELIS_STORE.progress, all);
+    aurelisWrite("aurelis:v2:last-read", work.id);
+    aurelisRenderContinue();
+  }
+  function aurelisMakeSaveButton(work, compact) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = compact ? "aurelis-save-btn is-compact" : "aurelis-save-btn";
+    button.setAttribute("data-aurelis-save", work.id);
+    button.setAttribute("aria-pressed", aurelisShelf().indexOf(work.id)!==-1 ? "true" : "false");
+    button.textContent = aurelisShelf().indexOf(work.id)!==-1 ? "Saved ✓" : "＋ Save";
+    button.setAttribute("aria-label", (aurelisShelf().indexOf(work.id)!==-1 ? "Remove " : "Save ")+work.title+(aurelisShelf().indexOf(work.id)!==-1 ? " from" : " to")+" My Shelf");
+    return button;
+  }
+  function aurelisRefreshSaveButtons() {
+    Array.prototype.slice.call(document.querySelectorAll("[data-aurelis-save]")).forEach(function(button){
+      var saved = aurelisShelf().indexOf(button.getAttribute("data-aurelis-save"))!==-1;
+      var work = aurelisWorkById(button.getAttribute("data-aurelis-save"));
+      button.setAttribute("aria-pressed",String(saved));
+      button.textContent = saved ? "Saved ✓" : "＋ Save";
+      if (work) button.setAttribute("aria-label",(saved?"Remove ":"Save ")+work.title+(saved?" from":" to")+" My Shelf");
+    });
+    var count = document.querySelector("[data-aurelis-shelf-count]");
+    if (count) count.textContent = String(aurelisShelf().length);
+  }
+  function aurelisAttachSaveControls() {
+    Array.prototype.slice.call(document.querySelectorAll("a[href]")).forEach(function(anchor){
+      if (anchor.closest(".aurelis-overlay") || anchor.classList.contains("aurelis-nav-action") || anchor.classList.contains("aurelis-save-link")) return;
+      var work = aurelisResolveWork(anchor.getAttribute("href"));
+      if (!work || anchor.parentElement.classList.contains("aurelis-work-row")) return;
+      if (anchor.closest(".hero-card")) return;
+      var wrapper = document.createElement("div");
+      wrapper.className = "aurelis-work-row";
+      anchor.parentNode.insertBefore(wrapper,anchor);
+      wrapper.appendChild(anchor);
+      anchor.classList.add("aurelis-work-link");
+      wrapper.appendChild(aurelisMakeSaveButton(work,true));
+    });
+  }
+
+  var aurelisToastTimer = null;
+  function aurelisToast(message) {
+    var toast = document.querySelector(".aurelis-toast");
+    if (!toast) {
+      toast = document.createElement("div");
+      toast.className = "aurelis-toast";
+      toast.setAttribute("role","status");
+      toast.setAttribute("aria-live","polite");
+      body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add("is-visible");
+    if (aurelisToastTimer) clearTimeout(aurelisToastTimer);
+    aurelisToastTimer = setTimeout(function(){toast.classList.remove("is-visible");},2100);
+  }
+
+  var aurelisPanel = document.createElement("div");
+  aurelisPanel.className = "aurelis-overlay";
+  aurelisPanel.hidden = true;
+  aurelisPanel.innerHTML =
+    '<div class="aurelis-overlay-backdrop" data-aurelis-close></div>'+
+    '<section class="aurelis-panel" role="dialog" aria-modal="true" aria-labelledby="aurelis-panel-title">'+
+      '<div class="aurelis-panel-head"><div><div class="label">AURELIS PERSONAL SPACE</div><h2 id="aurelis-panel-title">Search the house</h2></div>'+
+      '<button type="button" class="aurelis-panel-close" data-aurelis-close aria-label="Close panel">×</button></div>'+
+      '<div class="aurelis-panel-tabs"><button type="button" data-aurelis-view="search">Search</button><button type="button" data-aurelis-view="shelf">My Shelf <span data-aurelis-shelf-count>0</span></button></div>'+
+      '<div class="aurelis-panel-search"><label for="aurelis-global-search">Find a work, room or writer</label><input id="aurelis-global-search" type="search" autocomplete="off" placeholder="Try a title, author or subject…"></div>'+
+      '<div class="aurelis-panel-results" id="aurelis-panel-results"></div>'+
+      '<p class="aurelis-panel-foot">Saved works and reading progress stay on this device.</p>'+
+    '</section>';
+  body.appendChild(aurelisPanel);
+  var aurelisPanelTitle = aurelisPanel.querySelector("#aurelis-panel-title");
+  var aurelisPanelSearch = aurelisPanel.querySelector(".aurelis-panel-search");
+  var aurelisPanelInput = aurelisPanel.querySelector("#aurelis-global-search");
+  var aurelisPanelResults = aurelisPanel.querySelector("#aurelis-panel-results");
+  var aurelisPanelMode = "search";
+  var aurelisLastFocus = null;
+
+  function aurelisOpenPanel(mode) {
+    aurelisPanelMode = mode || "search";
+    aurelisLastFocus = document.activeElement;
+    aurelisPanel.hidden = false;
+    body.classList.add("aurelis-panel-open");
+    aurelisSetPanelMode(aurelisPanelMode);
+    if (aurelisPanelMode==="search") {
+      aurelisPanelInput.value = "";
+      aurelisRenderSearch("");
+      aurelisPanelInput.focus();
+    } else {
+      aurelisPanelSearch.hidden = true;
+      aurelisPanelTitle.textContent = "My Shelf";
+      aurelisRenderShelf();
+      aurelisPanel.querySelector('[data-aurelis-view="shelf"]').focus();
+    }
+  }
+  function aurelisClosePanel() {
+    aurelisPanel.hidden = true;
+    body.classList.remove("aurelis-panel-open");
+    if (aurelisLastFocus && aurelisLastFocus.focus) aurelisLastFocus.focus();
+  }
+  function aurelisSetPanelMode(mode) {
+    aurelisPanelMode = mode;
+    aurelisPanelTitle.textContent = mode==="shelf" ? "My Shelf" : "Search the house";
+    aurelisPanelSearch.hidden = mode==="shelf";
+    aurelisPanel.querySelectorAll("[data-aurelis-view]").forEach(function(tab){
+      tab.setAttribute("aria-pressed",String(tab.getAttribute("data-aurelis-view")===mode));
+    });
+    if (mode==="shelf") aurelisRenderShelf();
+    else aurelisRenderSearch(aurelisPanelInput.value);
+  }
+  function aurelisRenderSearch(query) {
+    var q = (query||"").trim().toLocaleLowerCase();
+    aurelisPanelResults.replaceChildren();
+    var results = AURELIS_INDEX.filter(function(item){
+      return !q || (item.title+" "+item.kind+" "+item.description).toLocaleLowerCase().indexOf(q)!==-1;
+    }).slice(0,12);
+    if (!results.length) {
+      var empty = document.createElement("p");
+      empty.className = "aurelis-empty";
+      empty.textContent = "No pages found. Try another title, author or subject.";
+      aurelisPanelResults.appendChild(empty);
+      return;
+    }
+    results.forEach(function(item){
+      var link = document.createElement("a");
+      link.className = "aurelis-result";
+      link.href = item.href;
+      var copy = document.createElement("span");
+      var title = document.createElement("strong");
+      title.textContent = item.title;
+      var detail = document.createElement("small");
+      detail.textContent = item.kind+" · "+item.description;
+      copy.appendChild(title);copy.appendChild(detail);
+      var arrow = document.createElement("span");arrow.className="aurelis-result-arrow";arrow.textContent="↗";
+      link.appendChild(copy);link.appendChild(arrow);
+      link.addEventListener("click",aurelisClosePanel);
+      aurelisPanelResults.appendChild(link);
+    });
+  }
+  function aurelisRenderShelf() {
+    aurelisPanelResults.replaceChildren();
+    var saved = aurelisShelf();
+    if (!saved.length) {
+      var empty = document.createElement("div");
+      empty.className = "aurelis-shelf-empty";
+      var heading = document.createElement("h3");heading.textContent="Your shelf is waiting.";
+      var copy = document.createElement("p");copy.textContent="Save a story, poem or reflection and it will be kept here for your next visit.";
+      var explore = document.createElement("a");explore.href="library.html";explore.textContent="Explore the Library ↗";explore.addEventListener("click",aurelisClosePanel);
+      empty.appendChild(heading);empty.appendChild(copy);empty.appendChild(explore);
+      aurelisPanelResults.appendChild(empty);
+      return;
+    }
+    saved.forEach(function(id){
+      var work = aurelisWorkById(id);
+      if (!work) return;
+      var row = document.createElement("div");row.className="aurelis-shelf-item";
+      var link = document.createElement("a");link.href=work.href;
+      var title = document.createElement("strong");title.textContent=work.title;
+      var meta = document.createElement("small");meta.textContent=work.kind+" · "+work.author;
+      link.appendChild(title);link.appendChild(meta);link.addEventListener("click",aurelisClosePanel);
+      var remove = document.createElement("button");remove.type="button";remove.textContent="Remove";remove.setAttribute("data-aurelis-remove",id);
+      row.appendChild(link);row.appendChild(remove);aurelisPanelResults.appendChild(row);
+    });
+  }
+  aurelisPanelInput.addEventListener("input",function(){aurelisRenderSearch(aurelisPanelInput.value);});
+  aurelisPanel.addEventListener("click",function(event){
+    var close = event.target.closest("[data-aurelis-close]");
+    if (close) {aurelisClosePanel();return;}
+    var view = event.target.closest("[data-aurelis-view]");
+    if (view) {aurelisSetPanelMode(view.getAttribute("data-aurelis-view"));return;}
+    var remove = event.target.closest("[data-aurelis-remove]");
+    if (remove) {
+      var id = remove.getAttribute("data-aurelis-remove");
+      aurelisWrite(AURELIS_STORE.shelf,aurelisShelf().filter(function(value){return value!==id;}));
+      aurelisRefreshSaveButtons();aurelisRenderShelf();aurelisToast("Removed from My Shelf.");
+    }
+  });
+
+  if (links) {
+    var searchAction = document.createElement("a");
+    searchAction.href="#aurelis-search";searchAction.className="aurelis-nav-action";
+    searchAction.textContent="⌕ Search";
+    searchAction.addEventListener("click",function(event){event.preventDefault();aurelisOpenPanel("search");});
+    var shelfAction = document.createElement("a");
+    shelfAction.href="#aurelis-shelf";shelfAction.className="aurelis-nav-action";
+    shelfAction.innerHTML='My Shelf <span data-aurelis-shelf-count>0</span>';
+    shelfAction.addEventListener("click",function(event){event.preventDefault();aurelisOpenPanel("shelf");});
+    links.appendChild(searchAction);links.appendChild(shelfAction);
+  }
+  document.addEventListener("keydown",function(event){
+    if (event.key==="Escape" && !aurelisPanel.hidden) {aurelisClosePanel();return;}
+    if ((event.ctrlKey||event.metaKey) && event.key.toLowerCase()==="k") {
+      event.preventDefault();aurelisOpenPanel("search");return;
+    }
+    if (event.key==="/" && !aurelisPanel.hidden===false && !event.target.closest("input,textarea,select,[contenteditable='true']")) {
+      event.preventDefault();aurelisOpenPanel("search");
+    }
+  });
+  aurelisPanel.addEventListener("keydown",function(event){
+    if(event.key!=="Tab")return;
+    var focusable=Array.prototype.slice.call(aurelisPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')).filter(function(el){return !el.hidden;});
+    if(!focusable.length)return;
+    if(event.shiftKey && document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus();}
+    else if(!event.shiftKey && document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus();}
+  });
+
+  aurelisAttachSaveControls();
+  aurelisRefreshSaveButtons();
+  document.addEventListener("click",function(event){
+    var button=event.target.closest("[data-aurelis-save]");
+    if(!button)return;
+    event.preventDefault();event.stopPropagation();
+    var id=button.getAttribute("data-aurelis-save"),saved=aurelisShelf();
+    if(saved.indexOf(id)!==-1){saved=saved.filter(function(value){return value!==id;});aurelisWrite(AURELIS_STORE.shelf,saved);aurelisToast("Removed from My Shelf.");}
+    else {saved.push(id);aurelisWrite(AURELIS_STORE.shelf,saved);aurelisToast("Saved to My Shelf.");}
+    aurelisRefreshSaveButtons();
+    if(aurelisPanelMode==="shelf"&&!aurelisPanel.hidden)aurelisRenderShelf();
+  });
+
+  /* Save and restore reading preferences on the dedicated reading pages. */
+  if (storyReader && tools) {
+    var storedSize = Number(aurelisRead(AURELIS_STORE.fontSize,1));
+    if (isFinite(storedSize)) {size=Math.max(.9,Math.min(1.25,storedSize));applySize();}
+    var storedNight = aurelisRead(AURELIS_STORE.night,false)===true;
+    if (storedNight) body.classList.add("reading-night");
+    var nightButton = tools.querySelector("[data-reader-theme]");
+    if (nightButton) {nightButton.setAttribute("aria-pressed",String(storedNight));nightButton.textContent=storedNight?"Day reading":"Night reading";}
+    tools.addEventListener("click",function(event){
+      if(event.target.closest("[data-reader-size]")) aurelisWrite(AURELIS_STORE.fontSize,size);
+      if(event.target.closest("[data-reader-theme]")) aurelisWrite(AURELIS_STORE.night,body.classList.contains("reading-night"));
+    });
+
+    var savedStory = aurelisProgressFor("closest-stranger");
+    var resumeButton = document.createElement("button");
+    resumeButton.type="button";resumeButton.className="reader-tool aurelis-resume-button";
+    resumeButton.textContent=savedStory && savedStory.page>1 ? "Resume page "+savedStory.page : "Start from page 1";
+    resumeButton.addEventListener("click",function(){
+      var enterButton=document.getElementById("enter");
+      if(enterButton)enterButton.click();
+      var targetPage=savedStory && savedStory.page>1 ? savedStory.page : 1;
+      setTimeout(function(){
+        if(window.AurelisReader && typeof window.AurelisReader.goToPage==="function") window.AurelisReader.goToPage(targetPage);
+      },1100);
+    });
+    tools.appendChild(resumeButton);
+    if(!savedStory || savedStory.page<=1) resumeButton.hidden=true;
+
+    var indicator=document.getElementById("pageIndicator");
+    function recordStoryProgress(){
+      if(!indicator)return;
+      var match=indicator.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+      if(!match)return;
+      var pageNo=Number(match[1]),total=Number(match[2]);
+      if(pageNo>1)aurelisSaveProgress(aurelisWorkById("closest-stranger"),{page:pageNo,total:total,percent:Math.round(pageNo/total*100)});
+      if(resumeButton){resumeButton.textContent="Resume page "+pageNo;resumeButton.hidden=pageNo<=1;}
+    }
+    if(indicator&&window.MutationObserver){
+      new MutationObserver(recordStoryProgress).observe(indicator,{childList:true,characterData:true,subtree:true});
+    }
+  }
+
+  /* Long-form poems and essays remember how far the reader has travelled. */
+  var scrollWork = null;
+  if (pageFile==="poetry.html") scrollWork=aurelisWorkById("final-act");
+  if (pageFile==="ideas.html") scrollWork=aurelisWorkById("miracle-chosen");
+  if (scrollWork) {
+    var scrollTarget = pageFile==="poetry.html" ? document.querySelector(".reader") : document.getElementById("the-miracle-of-being-chosen");
+    if (scrollTarget) {
+      var savedScroll = aurelisProgressFor(scrollWork.id);
+      var bar=document.createElement("div");bar.className="aurelis-scroll-progress";bar.innerHTML="<span></span>";
+      scrollTarget.insertAdjacentElement("beforebegin",bar);
+      var barFill=bar.querySelector("span"),lastSavedPercent=-1;
+      function trackArticleProgress(){
+        var rect=scrollTarget.getBoundingClientRect();
+        var start=window.scrollY+rect.top;
+        var range=Math.max(1,scrollTarget.offsetHeight-window.innerHeight*.65);
+        var percent=Math.max(0,Math.min(100,Math.round((window.scrollY-start+window.innerHeight*.35)/range*100)));
+        barFill.style.width=percent+"%";
+        if(percent>=5 && (lastSavedPercent<0 || Math.abs(percent-lastSavedPercent)>=4)){
+          aurelisSaveProgress(scrollWork,{percent:percent});
+          lastSavedPercent=percent;
+        }
+      }
+      window.addEventListener("scroll",trackArticleProgress,{passive:true});
+      trackArticleProgress();
+      var resumeArticle=document.createElement("button");
+      resumeArticle.type="button";resumeArticle.className="aurelis-save-btn aurelis-resume-article";
+      resumeArticle.textContent=savedScroll && savedScroll.percent>5 ? "Continue from "+savedScroll.percent+"%" : "Reading progress";
+      if(!savedScroll || savedScroll.percent<=5)resumeArticle.hidden=true;
+      var articleHeading=scrollTarget.querySelector("h2") || scrollTarget;
+      articleHeading.insertAdjacentElement("afterend",resumeArticle);
+      resumeArticle.addEventListener("click",function(){
+        var saved=aurelisProgressFor(scrollWork.id);
+        if(saved&&saved.percent>0){
+          var startY=window.scrollY+scrollTarget.getBoundingClientRect().top;
+          var target=startY+(scrollTarget.offsetHeight-window.innerHeight*.65)*(saved.percent/100);
+          window.scrollTo({top:target,behavior:"smooth"});
+        }
+      });
+    }
+  }
+
+  /* One compact "continue reading" surface on the home and library pages. */
+  function aurelisRenderContinue(){
+    var host = pageFile==="index.html" ? document.querySelector(".mini-note") : (pageFile==="library.html" ? document.querySelector("main .back") : null);
+    if(!host || document.querySelector(".aurelis-continue"))return;
+    var progress=aurelisProgress(),lastId=aurelisRead("aurelis:v2:last-read","");
+    var last=lastId && progress[lastId] ? lastId : "";
+    if(!last){
+      var ids=Object.keys(progress);
+      ids.sort(function(a,b){return (progress[b].updated||0)-(progress[a].updated||0);});
+      last=ids.length?ids[0]:"";
+    }
+    var work=aurelisWorkById(last),state=last&&progress[last];
+    if(!work||!state||((state.page||0)<=1&&(state.percent||0)<=5))return;
+    var card=document.createElement("section");card.className="aurelis-continue";
+    var copy=document.createElement("div");
+    var label=document.createElement("div");label.className="label";label.textContent="PICK UP WHERE YOU LEFT OFF";
+    var title=document.createElement("h2");title.textContent=work.title;
+    var meta=document.createElement("p");meta.textContent=work.author+" · "+(state.page ? "Page "+state.page+" of "+state.total : state.percent+"% read");
+    copy.appendChild(label);copy.appendChild(title);copy.appendChild(meta);
+    var link=document.createElement("a");link.href=work.href;link.textContent="Continue reading ↗";
+    card.appendChild(copy);card.appendChild(link);
+    host.insertAdjacentElement(host.classList.contains("back")?"afterend":"afterend",card);
+  }
+  aurelisRenderContinue();
+
 })();
