@@ -2058,3 +2058,13 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 .platform-story-author{color:var(--aurelis-green);text-decoration:underline;text-decoration-color:rgba(54,90,78,.35);text-underline-offset:3px}
 .platform-story-author:hover{color:var(--aurelis-blue-deep)}
 .platform-story-content{overflow-wrap:anywhere}
+
+/* Publishing and reader safety surfaces */
+.platform-guidelines{max-width:900px;margin:20px 0 8px;padding:16px 18px;border-left:3px solid var(--aurelis-gold);background:rgba(233,223,208,.55);color:var(--aurelis-muted);font-size:.84rem;line-height:1.75}
+.platform-guidelines strong{display:block;margin-bottom:4px;color:var(--aurelis-blue-deep);font:800 .64rem var(--aurelis-sans);letter-spacing:.08em;text-transform:uppercase}
+.platform-report{margin-top:38px;padding-top:20px;border-top:1px solid var(--aurelis-line)}
+.platform-report-form{max-width:560px;margin-top:18px;padding:18px;border:1px solid var(--aurelis-line);background:rgba(233,223,208,.35)}
+.platform-report-form label{display:block;margin:12px 0 6px;color:var(--aurelis-blue-deep);font:800 .61rem var(--aurelis-sans);letter-spacing:.07em;text-transform:uppercase}
+.platform-report-form select,.platform-report-form textarea{width:100%;padding:11px 12px;border:1px solid var(--aurelis-line);background:#fffdf8;color:var(--aurelis-ink);font:500 .86rem/1.5 var(--aurelis-sans)}
+.platform-report-form textarea{resize:vertical}
+.platform-report-form button{margin-top:15px}
