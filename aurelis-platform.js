@@ -182,7 +182,7 @@ function saveLocalDrafts(sub,drafts){
  localStorage.setItem(localDraftKey(sub),JSON.stringify(drafts));
 }
 function loadLocalMyId(){
- var gate=$("my-id-gate"),app=$("my-id-app"),profile=getLocalProfile();
+ var app=$("my-id-app"),profile=getLocalProfile();
  if(!profile){show("my-id-gate",true);show("my-id-app",false);status("my-id-status","Sign in with Google first. You can explore AURELIS without an account, but your personal ID needs a sign-in.","warning");return;}
  show("my-id-gate",false);show("my-id-app",true);
  setText("my-id-name",profile.display_name||profile.name);
@@ -192,25 +192,86 @@ function loadLocalMyId(){
  $("profile-display-name").value=profile.display_name||profile.name||"";
  $("profile-username").value=profile.username||"";
  $("profile-bio").value=profile.bio||"";
- var drafts=getLocalDrafts(profile.sub),published=drafts.filter(function(d){return d.status==="published";});
- setText("my-id-stats",published.length+" public · "+drafts.length+" local drafts · this device only");
- var host=$("my-id-stories");host.replaceChildren();
- if(!drafts.length)messageBox(host,"Your writing shelf is empty. Start your first story.");
- drafts.sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0);}).forEach(function(d){
-  var row=make("div","platform-my-story"),copy=make("div","");
-  copy.append(make("strong","",d.title||"Untitled draft"),make("small","",String(d.category||"Fiction")+" · "+(d.status==="published"?"Local preview":"Private local draft")));
-  var link=make("a","platform-link","Continue editing");link.href="write.html?local="+encodeURIComponent(d.id);
-  row.append(copy,link);host.appendChild(row);
- });
- ["my-id-saved","my-id-progress","my-id-following"].forEach(function(id){
-  var area=$(id);if(area)messageBox(area,"This section syncs across devices after cloud publishing is configured.");
- });
- var url=new URL("profile.html?u="+encodeURIComponent(profile.username),location.href).href;
- var profileLink=$("public-profile-link");if(profileLink){profileLink.href="#";profileLink.setAttribute("aria-disabled","true");profileLink.textContent="Public profile unlocks after cloud setup";}
- var copy=$("copy-profile-link");if(copy){copy.disabled=true;copy.textContent="Cloud setup required";}
+ var drafts=getLocalDrafts(profile.sub).slice().sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0);});
+ var shelfKey="aurelis:v2:shelf",progressKey="aurelis:v2:progress";
+ var shelf=Array.isArray(aurelisReadLocal(shelfKey,[]))?aurelisReadLocal(shelfKey,[]):[];
+ var progress=aurelisReadLocal(progressKey,{})||{};
+ var publicCount=drafts.filter(function(d){return d.status==="published";}).length;
+ setText("my-id-stats",drafts.length+" drafts · "+shelf.length+" saved · "+Object.keys(progress).length+" reading");
+ var host=$("my-id-stories"),filter=$("my-id-draft-filter");
+ function exportFile(name,data){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json;charset=utf-8"});
+  var url=URL.createObjectURL(blob),a=make("a","");
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},1000);
+ }
+ function saveDraftList(next){saveLocalDrafts(profile.sub,next);drafts=next.slice().sort(function(a,b){return (b.updated_at||0)-(a.updated_at||0);});renderDrafts();}
+ function renderDrafts(){
+  if(!host)return;host.replaceChildren();
+  var query=filter?filter.value.trim().toLowerCase():"";
+  var visible=drafts.filter(function(d){return !query||[d.title,d.summary,d.category,(d.tags||[]).join(" ")].join(" ").toLowerCase().indexOf(query)!==-1;});
+  if(!visible.length){messageBox(host,query?"No drafts match that filter.":"Your writing shelf is empty. Start your first story.");return;}
+  visible.forEach(function(d){
+   var row=make("div","platform-my-story platform-draft-management"),copy=make("div","platform-draft-copy");
+   var words=(d.chapters||[]).reduce(function(total,ch){return total+String(ch.content||"").trim().split(/\s+/).filter(Boolean).length;},0);
+   copy.append(make("strong","",d.title||"Untitled draft"),make("small","",String(d.category||"Fiction")+" · "+words+" words · "+new Date(d.updated_at||Date.now()).toLocaleDateString()));
+   var actions=make("div","platform-my-actions");
+   var edit=make("a","platform-link","Continue");edit.href="write.html?local="+encodeURIComponent(d.id);
+   var exportButton=make("button","platform-link","Export");exportButton.type="button";exportButton.onclick=function(){exportFile((d.title||"aurelis-draft").toLowerCase().replace(/[^a-z0-9]+/g,"-")+".json",{format:"aurelis-draft",version:1,draft:d});};
+   var remove=make("button","platform-link platform-danger-link","Delete");remove.type="button";remove.onclick=function(){
+    if(!window.confirm("Delete this local draft? This cannot be undone unless you exported a backup."))return;
+    saveDraftList(drafts.filter(function(item){return item.id!==d.id;}));
+    status("local-backup-status","Draft deleted from this device.","success");
+   };
+   actions.append(edit,exportButton,remove);row.append(copy,actions);host.appendChild(row);
+  });
+ }
+ if(filter)filter.oninput=renderDrafts;
+ renderDrafts();
+
+ function localWorks(){
+  return [
+   {id:"closest-stranger",title:"The Closest Stranger",author:"Anushka",kind:"Fiction",href:"the-closest-stranger.html"},
+   {id:"final-act",title:"The Final Act",author:"Raushan Raj",kind:"Poetry",href:"poetry.html#final-act-title"},
+   {id:"miracle-chosen",title:"The Miracle of Being Chosen",author:"Raushan Raj",kind:"Ideas",href:"ideas.html#the-miracle-of-being-chosen"}
+  ];
+ }
+ function renderSaved(){
+  var area=$("my-id-saved");if(!area)return;area.replaceChildren();
+  var works=localWorks().filter(function(work){return shelf.indexOf(work.id)!==-1;});
+  if(!works.length){messageBox(area,"Your saved shelf is empty. Use the Save button beside a story in the Library.");return;}
+  works.forEach(function(work){
+   var row=make("div","platform-my-story"),copy=make("div","");
+   copy.append(make("strong","",work.title),make("small","",work.kind+" · "+work.author));
+   var actions=make("div","platform-my-actions"),open=make("a","platform-link","Open");open.href=work.href;
+   var remove=make("button","platform-link platform-danger-link","Remove");remove.type="button";remove.onclick=function(){
+    shelf=shelf.filter(function(id){return id!==work.id;});aurelisWriteLocal(shelfKey,shelf);renderSaved();setStats();
+   };
+   actions.append(open,remove);row.append(copy,actions);area.appendChild(row);
+  });
+ }
+ function renderProgress(){
+  var area=$("my-id-progress");if(!area)return;area.replaceChildren();
+  var works=localWorks().filter(function(work){return progress[work.id]&&Number(progress[work.id].percent)>0;});
+  works.sort(function(a,b){return (progress[b.id].updated||0)-(progress[a.id].updated||0);});
+  if(!works.length){messageBox(area,"Your reading progress will appear here as you read the original AURELIS stories.");return;}
+  works.forEach(function(work){
+   var state=progress[work.id],row=make("div","platform-my-story"),copy=make("div","");
+   copy.append(make("strong","",work.title),make("small","",Math.round(state.percent)+"% read · "+new Date(state.updated||Date.now()).toLocaleDateString()));
+   var link=make("a","platform-link","Continue reading");link.href=work.href;row.append(copy,link);area.appendChild(row);
+  });
+ }
+ function setStats(){setText("my-id-stats",drafts.length+" drafts · "+shelf.length+" saved · "+Object.keys(progress).length+" reading");}
+ renderSaved();renderProgress();
+ var following=$("my-id-following");if(following)messageBox(following,"Following writers across devices will be available when AURELIS Cloud is connected.");
+ var profileLink=$("public-profile-link");
+ if(profileLink){profileLink.href="#";profileLink.setAttribute("aria-disabled","true");profileLink.textContent="Public profile unlocks after cloud setup";}
+ var copyProfile=$("copy-profile-link");if(copyProfile){copyProfile.disabled=true;copyProfile.textContent="Cloud setup required";}
+ var photoInput=$("profile-avatar-file");if(photoInput)photoInput.disabled=true;
+ var photoLabel=document.querySelector('label[for="profile-avatar-file"]');if(photoLabel)photoLabel.hidden=true;
  var note=make("aside","platform-local-notice");
- note.append(make("strong","","LOCAL AUTHOR ID · THIS DEVICE"),make("p","","Google identity is recognised, so you can set up your author name and prepare private drafts here. Your ID, drafts and cover files are not uploaded or visible to other readers until AURELIS Cloud is connected."));
- var hero=$("my-id-app").querySelector(".platform-my-hero");
+ note.append(make("strong","","LOCAL AUTHOR ID · THIS DEVICE"),make("p","","Your profile, drafts, saved shelf and reading progress are stored in this browser. Export a backup before clearing browser data or changing devices. Public profiles and cloud sync activate after AURELIS Cloud is connected."));
+ var hero=app.querySelector(".platform-my-hero");
  if(hero&&!$("local-id-notice")){note.id="local-id-notice";hero.insertAdjacentElement("afterend",note);}
  var form=$("profile-form");
  if(form)form.onsubmit=function(event){
@@ -221,6 +282,49 @@ function loadLocalMyId(){
   setText("my-id-name",display);setText("my-id-handle","@"+username+" · LOCAL ID");
   status("profile-status","Local author profile saved on this device. It is not public yet.","success");
  };
+ var exportAll=$("export-local-backup");
+ if(exportAll)exportAll.onclick=function(){
+  var backup={format:"aurelis-local-backup",version:1,exportedAt:new Date().toISOString(),profile:{display_name:profile.display_name,username:profile.username,bio:profile.bio},drafts:getLocalDrafts(profile.sub),shelf:shelf,progress:progress};
+  exportFile("aurelis-backup-"+(profile.username||"writer")+".json",backup);
+  status("local-backup-status","Your AURELIS backup has been exported. Keep the file somewhere safe.","success");
+ };
+ var importInput=$("import-local-backup");
+ if(importInput)importInput.onchange=async function(){
+  var file=importInput.files&&importInput.files[0];if(!file)return;
+  if(file.size>8*1024*1024){status("local-backup-status","Backup is larger than 8 MB. Export smaller draft files separately.","error");importInput.value="";return;}
+  try{
+   var backup=JSON.parse(await file.text());
+   if(!backup||backup.format!=="aurelis-local-backup"||backup.version!==1||!Array.isArray(backup.drafts))throw new Error("This is not a supported AURELIS backup file.");
+   if(backup.drafts.length>300)throw new Error("This backup contains too many drafts.");
+   var existing=getLocalDrafts(profile.sub),map={};
+   existing.forEach(function(d){map[d.id]=d;});
+   backup.drafts.forEach(function(d){
+    if(!d||typeof d!=="object"||typeof d.title!=="string"||!Array.isArray(d.chapters))return;
+    var safe=Object.assign({},d);
+    if(!safe.id||map[safe.id])safe.id="import_"+Date.now().toString(36)+"_"+Math.random().toString(36).slice(2,8);
+    safe.status="draft";safe.storage="local";safe.updated_at=Date.now();
+    map[safe.id]=safe;
+   });
+   var imported=Object.keys(map).map(function(key){return map[key];});
+   saveLocalDrafts(profile.sub,imported);drafts=imported;renderDrafts();
+   if(Array.isArray(backup.shelf)){
+    shelf=Array.from(new Set(shelf.concat(backup.shelf.filter(function(id){return ["closest-stranger","final-act","miracle-chosen"].indexOf(id)!==-1;}))));
+    aurelisWriteLocal(shelfKey,shelf);renderSaved();
+   }
+   if(backup.progress&&typeof backup.progress==="object"){
+    Object.keys(backup.progress).forEach(function(id){if(["closest-stranger","final-act","miracle-chosen"].indexOf(id)!==-1)progress[id]=backup.progress[id];});
+    aurelisWriteLocal(progressKey,progress);renderProgress();
+   }
+   setStats();status("local-backup-status","Backup restored. "+backup.drafts.length+" draft entries were checked and merged.","success");
+  }catch(error){status("local-backup-status",error.message||"Could not import this backup.","error");}
+  importInput.value="";
+ };
+}
+function aurelisReadLocal(key,fallback){
+ try{var value=localStorage.getItem(key);return value===null?fallback:JSON.parse(value);}catch(e){return fallback;}
+}
+function aurelisWriteLocal(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value));return true;}catch(e){return false;}
 }
 async function loadMyId(){
  var gate=$("my-id-gate"),app=$("my-id-app");
