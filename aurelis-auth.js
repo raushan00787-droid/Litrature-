@@ -99,6 +99,6 @@ if(signout)signout.addEventListener("click",function(){
  setStatus("You have signed out of AURELIS on this device.","success");
  if(ready)renderGoogleButton();else waitForGoogle(0);
 });
-var existing=readProfile();if(existing)showSignedIn(existing);else waitForGoogle(0);
 setAccountMode("create");
+var existing=readProfile();if(existing)showSignedIn(existing);else waitForGoogle(0);
 })();
