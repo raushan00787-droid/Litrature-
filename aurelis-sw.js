@@ -1,10 +1,11 @@
 /* AURELIS offline reading shell. Version bump when core assets change. */
 "use strict";
 
-var CACHE_NAME = "aurelis-shell-v3";
+var CACHE_NAME = "aurelis-shell-v4";
 var APP_FILES = [
   "./",
   "./index.html",
+  "./account.html",
   "./library.html",
   "./rooms.html",
   "./fiction.html",
