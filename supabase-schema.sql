@@ -224,3 +224,66 @@ drop policy if exists "Members delete covers in their own folder" on storage.obj
 create policy "Members delete covers in their own folder" on storage.objects
   for delete to authenticated
   using (bucket_id = 'aurelis-covers' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+ 
+-- Story likes are private per member; only aggregate totals are publicly readable.
+create table if not exists public.aurelis_story_likes (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  story_id uuid not null references public.aurelis_stories(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(user_id, story_id)
+);
+alter table public.aurelis_story_likes enable row level security;
+revoke all on public.aurelis_story_likes from anon, authenticated;
+grant select, insert, delete on public.aurelis_story_likes to authenticated;
+drop policy if exists "Members manage their own story likes" on public.aurelis_story_likes;
+create policy "Members manage their own story likes" on public.aurelis_story_likes
+  for all to authenticated
+  using (user_id = (select auth.uid()))
+  with check (user_id = (select auth.uid()));
+
+create table if not exists public.aurelis_story_stats (
+  story_id uuid primary key references public.aurelis_stories(id) on delete cascade,
+  like_count integer not null default 0 check (like_count >= 0)
+);
+alter table public.aurelis_story_stats enable row level security;
+revoke all on public.aurelis_story_stats from anon, authenticated;
+grant select on public.aurelis_story_stats to anon, authenticated;
+drop policy if exists "Anyone can read aggregate story likes" on public.aurelis_story_stats;
+create policy "Anyone can read aggregate story likes" on public.aurelis_story_stats
+  for select to anon, authenticated using (true);
+
+create or replace function public.aurelis_update_story_like_count()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if (tg_op = 'INSERT') then
+    insert into public.aurelis_story_stats(story_id, like_count)
+    values (new.story_id, 1)
+    on conflict (story_id) do update
+      set like_count = public.aurelis_story_stats.like_count + 1;
+    return new;
+  elsif (tg_op = 'DELETE') then
+    update public.aurelis_story_stats
+      set like_count = greatest(like_count - 1, 0)
+      where story_id = old.story_id;
+    return old;
+  end if;
+  return null;
+end;
+$$;
+
+revoke execute on function public.aurelis_update_story_like_count() from public, anon, authenticated;
+
+drop trigger if exists aurelis_story_likes_after_insert on public.aurelis_story_likes;
+create trigger aurelis_story_likes_after_insert
+  after insert on public.aurelis_story_likes
+  for each row execute function public.aurelis_update_story_like_count();
+
+drop trigger if exists aurelis_story_likes_after_delete on public.aurelis_story_likes;
+create trigger aurelis_story_likes_after_delete
+  after delete on public.aurelis_story_likes
+  for each row execute function public.aurelis_update_story_like_count();
