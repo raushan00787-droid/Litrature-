@@ -1599,3 +1599,27 @@ body.aurelis-account-page main { min-height:calc(100svh - 150px); }
 .aurelis-auth-back { display:inline-flex;margin-top:23px;color:var(--aurelis-rose);font:700 .65rem/1 var(--aurelis-sans);letter-spacing:.08em;text-transform:uppercase; }
 @media(max-width:860px){header .links a.aurelis-account-link{width:100%;justify-content:flex-start;}}
 @media(max-width:680px){.aurelis-auth-wrap{margin-top:34px}.aurelis-auth-card{padding:28px 21px}}
+
+
+/* AURELIS identity provider controls */
+.aurelis-google-button {
+  display:flex;width:100%;min-height:49px;align-items:center;justify-content:center;gap:12px;
+  border:1px solid rgba(29,43,58,.20);color:#26384d;background:rgba(255,255,255,.82);
+  font:700 .7rem/1 var(--aurelis-sans);letter-spacing:.035em;cursor:pointer;
+  transition:background .2s ease,border-color .2s ease,transform .2s ease;
+}
+.aurelis-google-button svg { width:20px;height:20px;flex:0 0 auto; }
+.aurelis-google-button:hover:not(:disabled) { border-color:rgba(172,128,80,.7);background:#fff;transform:translateY(-1px); }
+.aurelis-google-button:disabled,.aurelis-auth-submit:disabled { opacity:.55;cursor:not-allowed; }
+.aurelis-auth-divider { display:flex;align-items:center;gap:12px;margin:20px 0;color:#84858a;font:600 .59rem/1 var(--aurelis-sans);letter-spacing:.1em;text-transform:uppercase; }
+.aurelis-auth-divider::before,.aurelis-auth-divider::after { content:"";height:1px;flex:1;background:rgba(29,43,58,.13); }
+.aurelis-auth-reset { justify-self:center;border:0;background:transparent;color:var(--aurelis-rose);font:700 .65rem/1.4 var(--aurelis-sans);cursor:pointer; }
+.aurelis-auth-reset:hover { text-decoration:underline;text-underline-offset:4px; }
+.aurelis-auth-user { display:flex;align-items:center;gap:15px;flex-wrap:wrap;padding:19px;border:1px solid rgba(54,90,78,.23);background:rgba(230,242,233,.48); }
+.aurelis-auth-user[hidden] { display:none!important; }
+.aurelis-auth-user img { width:58px;height:58px;object-fit:cover;border-radius:50%;border:2px solid #fff; }
+.aurelis-auth-user-name { color:var(--aurelis-blue);font-size:1.05rem;font-weight:700; }
+.aurelis-auth-user-email { color:var(--aurelis-muted);font: .7rem/1.5 var(--aurelis-sans);overflow-wrap:anywhere; }
+.aurelis-auth-signout { min-height:38px;margin-left:auto;padding:0 14px;border:1px solid rgba(29,43,58,.2);color:var(--aurelis-blue);background:#fffaf2;font:700 .65rem/1 var(--aurelis-sans);cursor:pointer; }
+.aurelis-auth-status[data-state="error"] { color:#9a4646; }
+.aurelis-auth-status[data-state="success"] { color:var(--aurelis-green); }
