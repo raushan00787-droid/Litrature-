@@ -221,4 +221,55 @@ async function boot(){
 }
 if(db){db.auth.onAuthStateChange(function(event){if((event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED")&&(page==="my-id"||page==="writer"))setTimeout(boot,0);});}
 boot();
-})();
+})() function storyCard(story,compact){
+  var card=make("article","platform-story-card");
+  var cover=make("div","platform-story-cover platform-cover-"+escapeSlug(story.category||"fiction"),(story.category||"STORY").toUpperCase());
+  var body=make("div","platform-story-copy");
+  var title=make("h3","",story.title||"Untitled story");
+  var summary=make("p","",story.summary||"A story published on AURELIS.");
+  var meta=make("div","platform-story-meta");
+  meta.appendChild(make("span","platform-story-genre",(story.category||"Fiction").toUpperCase()));
+  var author=(story.aurelis_profiles&&story.aurelis_profiles.username)||story.username||"author";
+  if(story.aurelis_profiles&&story.aurelis_profiles.username){
+   var authorLink=make("a","platform-story-author","@"+author);
+   authorLink.href="profile.html?u="+encodeURIComponent(author);
+   meta.appendChild(authorLink);
+  }else{
+   meta.appendChild(make("span","platform-story-author",author));
+  }
+  var link=make("a","platform-story-open",compact?"Open ↗":"Read story ↗");link.href=story.href||storyUrl(story.id);
+  body.append(meta,title,summary,link);card.append(cover,body);return card;
+ } async function fetchPublished(query,limit){
+  if(!db){
+   var localQuery=(query||"").trim().toLowerCase();
+   return STATIC_STORIES.filter(function(s){return !localQuery||(s.title+" "+s.summary+" "+s.category+" "+s.username).toLowerCase().indexOf(localQuery)!==-1;}).slice(0,limit||24);
+  }
+  var q=(query||"").replace(/[^\\p{L}\\p{N} _-]/gu," ").trim().slice(0,80);
+  var base=function(){return db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id").eq("status","published").order("published_at",{ascending:false}).limit(limit||24);};
+  var stories=[];
+  if(q){
+   var direct=await base().or("title.ilike.%"+q+"%,summary.ilike.%"+q+"%,category.ilike.%"+q+"%");
+   if(direct.error)throw direct.error;
+   stories=direct.data||[];
+   var people=await db.from("aurelis_profiles").select("id").or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%").limit(25);
+   if(people.error)throw people.error;
+   var personIds=(people.data||[]).map(function(p){return p.id;});
+   if(personIds.length){
+    var byAuthor=await base().in("author_id",personIds);
+    if(byAuthor.error)throw byAuthor.error;
+    var seen={};stories.forEach(function(s){seen[s.id]=true;});
+    (byAuthor.data||[]).forEach(function(s){if(!seen[s.id]){stories.push(s);seen[s.id]=true;}});
+   }
+   stories.sort(function(a,b){return new Date(b.published_at||0)-new Date(a.published_at||0);});
+   stories=stories.slice(0,limit||24);
+  }else{
+   var all=await base();if(all.error)throw all.error;stories=all.data||[];
+  }
+  if(!stories.length)return stories;
+  var ids=Array.from(new Set(stories.map(function(s){return s.author_id;})));
+  var profiles=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").in("id",ids);
+  if(profiles.error)throw profiles.error;
+  var byId={};(profiles.data||[]).forEach(function(p){byId[p.id]=p;});
+  stories.forEach(function(s){s.aurelis_profiles=byId[s.author_id]||null;});
+  return stories;
+ };
