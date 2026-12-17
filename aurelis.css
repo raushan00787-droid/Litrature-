@@ -2251,3 +2251,14 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
  .platform-draft-management .platform-my-actions{justify-content:flex-start;gap:11px}
  .platform-my-story{padding:13px 0}
 }
+
+.platform-id-subnav a.active{background:var(--aurelis-blue-deep);color:#fffaf2}
+.platform-draft-thumb{width:54px;height:70px;flex:0 0 54px;object-fit:cover;border:1px solid var(--aurelis-line);background:#e8dfd1}
+.platform-draft-management .platform-draft-copy{display:grid;gap:5px}
+.platform-library-community{margin-top:20px}
+.platform-library-community .platform-story-card{height:100%}
+.platform-library-community .platform-story-cover{min-height:190px}
+@media(max-width:620px){
+ .platform-draft-thumb{width:45px;height:60px;flex-basis:45px}
+ .platform-id-subnav a{padding:8px 11px;font-size:.53rem}
+}
