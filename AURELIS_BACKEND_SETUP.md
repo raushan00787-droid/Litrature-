@@ -49,4 +49,4 @@ The database enforces row ownership using Row Level Security:
 
 Before opening community registration widely, review submissions and set a moderation process. Pending reports can be reviewed in Supabase Dashboard; a dedicated public-facing moderation console and comment system are not included yet.
 
-Until a real Supabase project is configured and its public values are added to `aurelis-platform-config.js`, the interface remains in setup mode. The frontend code being deployed does not mean cloud publishing is already live.
+Until a real Supabase project is configured and its public values are added to `aurelis-platform-config.js`, AURELIS offers a limited local-first fallback: a signed-in user can create a device-local author profile, prepare manuscripts, autosave private local drafts and export a manuscript. These local drafts do not sync to another device and are not public. Cloud profiles, public publishing, cover uploads, follows, likes, saved shelves and synced reading progress remain locked until the Supabase backend is configured. The frontend code being deployed does not mean cloud publishing is already live.
