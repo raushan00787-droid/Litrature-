@@ -289,8 +289,8 @@ async function loadWriter(){
   setText("writer-author-name",profile.display_name+" · @"+profile.username);
   var avatar=$("writer-avatar");
   if(avatar){avatar.replaceChildren();if(profile.avatar_url){var av=make("img","");av.src=profile.avatar_url;av.alt="";avatar.appendChild(av);}else avatar.textContent=(profile.display_name||"W").charAt(0).toUpperCase();}
-  var chapterHost=$("writer-chapters"),chapters=[{title:"Chapter 1",content:""}],currentStatus="draft",coverUrl="",selectedCover=null;
-  var storyId=new URLSearchParams(location.search).get("id")||"";
+  var chapterHost=$("writer-chapters"),chapters=[{title:"Chapter 1",content:""}],currentStatus="draft",coverUrl="",selectedCover=null,serverUpdatedAt=0,backupTimer=0;
+  var storyId=new URLSearchParams(location.search).get("id")||"",backupKey="aurelis:writer-backup:"+user.id+":"+(storyId||"new");
   function safeWordCount(value){return (String(value||"").trim().match(/\S+/g)||[]).length;}
   function updateWordCount(){var total=chapters.reduce(function(sum,c){return sum+safeWordCount(c.content);},0);setText("writer-word-count",total+" words · "+Math.max(1,Math.ceil(total/220))+" min read");}
   function collectChapters(){
@@ -341,7 +341,7 @@ async function loadWriter(){
    var loaded=await db.from("aurelis_stories").select("*").eq("id",storyId).eq("author_id",user.id).maybeSingle();
    if(loaded.error)throw loaded.error;
    if(!loaded.data)throw new Error("This story does not belong to your AURELIS ID, or it could not be found.");
-   var s=loaded.data;currentStatus=s.status||"draft";
+   var s=loaded.data;serverUpdatedAt=new Date(s.updated_at||0).getTime();currentStatus=s.status||"draft";
    $("writer-title").value=s.title||"";$("writer-summary").value=s.summary||"";
    $("writer-category").value=s.category||"Fiction";$("writer-tags").value=(s.tags||[]).join(", ");
    $("writer-language").value=s.language||"English";$("writer-completion").value=s.completion_status||"Ongoing";
@@ -354,6 +354,39 @@ async function loadWriter(){
    if(currentStatus==="published"){var existingView=$("writer-view-story");existingView.href=storyUrl(s.id);existingView.hidden=false;$("writer-publish").textContent="Update publication";setText("writer-published-note","This story is currently public. Saving changes keeps it published.");}
   }else setCoverPreview("");
   renderChapters();
+  try{
+   var browserBackup=JSON.parse(localStorage.getItem(backupKey)||"null");
+   if(browserBackup&&browserBackup.savedAt>serverUpdatedAt){
+    $("writer-title").value=browserBackup.title||$("writer-title").value;
+    $("writer-summary").value=browserBackup.summary||$("writer-summary").value;
+    $("writer-category").value=browserBackup.category||$("writer-category").value;
+    $("writer-tags").value=browserBackup.tags||$("writer-tags").value;
+    $("writer-language").value=browserBackup.language||$("writer-language").value;
+    $("writer-completion").value=browserBackup.completion||$("writer-completion").value;
+    $("writer-rating").value=browserBackup.rating||$("writer-rating").value;
+    document.querySelectorAll('input[name="writer-note"]').forEach(function(input){input.checked=(browserBackup.notes||[]).indexOf(input.value)!==-1;});
+    if(Array.isArray(browserBackup.chapters)&&browserBackup.chapters.length)chapters=browserBackup.chapters;
+    if(browserBackup.coverUrl){coverUrl=browserBackup.coverUrl;setCoverPreview(coverUrl);}
+    renderChapters();setText("writer-summary-count",$("writer-summary").value.length+" / 500");
+    setText("writer-save-state","Recovered browser backup · Not yet synced");
+    status("writer-status","Recovered an unsynced backup from this device. Save draft to sync it to your AURELIS ID.","warning");
+   }
+  }catch(backupError){console.warn("AURELIS local writer backup could not be restored.",backupError);}
+  function saveLocalBackup(){
+   try{
+    var backup={
+     savedAt:Date.now(),title:$("writer-title").value,summary:$("writer-summary").value,
+     category:$("writer-category").value,tags:$("writer-tags").value,language:$("writer-language").value,
+     completion:$("writer-completion").value,rating:$("writer-rating").value,
+     notes:Array.prototype.slice.call(document.querySelectorAll('input[name="writer-note"]:checked')).map(function(input){return input.value;}),
+     coverUrl:coverUrl,chapters:collectChapters()
+    };
+    localStorage.setItem(backupKey,JSON.stringify(backup));
+    setText("writer-save-state","Backup saved on this device · Cloud save pending");
+   }catch(backupError){setText("writer-save-state","Browser backup unavailable · Save your draft manually");}
+  }
+  form.addEventListener("input",function(){clearTimeout(backupTimer);backupTimer=setTimeout(saveLocalBackup,900);});
+  form.addEventListener("change",function(){clearTimeout(backupTimer);backupTimer=setTimeout(saveLocalBackup,900);});
   $("writer-add-chapter").onclick=function(){
    chapters=collectChapters();if(chapters.length>=100){status("writer-status","This story has reached the 100-chapter limit.","error");return;}
    chapters.push({title:"Chapter "+(chapters.length+1),content:""});renderChapters();
@@ -407,6 +440,7 @@ async function loadWriter(){
     }
     if(result.error)throw result.error;
     idInput.value=result.data.id;storyId=result.data.id;currentStatus=targetStatus;
+    localStorage.removeItem(backupKey);backupKey="aurelis:writer-backup:"+user.id+":"+storyId;serverUpdatedAt=Date.now();
     status("writer-status",targetStatus==="published"?"Published! Your story is now on the public AURELIS shelves.":"Draft saved privately to your author ID.","success");
     setText("writer-save-state",targetStatus==="published"?"Published · Just updated":"Draft saved · Just now");
     if(targetStatus==="published"){
