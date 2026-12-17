@@ -1740,3 +1740,49 @@ body.aurelis-account-page .aurelis-auth-status {
   body.aurelis-account-page .aurelis-auth-card { padding: 26px 21px; }
   body.aurelis-account-page .aurelis-auth-card h1 { font-size: clamp(2.65rem, 12vw, 3.65rem); }
 }
+
+
+/* AURELIS · Quiet Scribe ID account experience */
+body.aurelis-account-page #main-content{min-height:calc(100svh - 80px);padding:clamp(22px,5vh,52px) 0 60px}
+body.aurelis-account-page .aurelis-auth-wrap{width:min(calc(100% - 28px),540px);margin:0 auto}
+body.aurelis-account-page .aurelis-auth-card{padding:clamp(25px,5vw,42px);border:1px solid rgba(172,128,80,.36);border-radius:8px;background:linear-gradient(145deg,rgba(255,250,242,.98),rgba(241,233,235,.96));box-shadow:0 24px 65px rgba(29,43,58,.13),inset 0 0 0 4px rgba(255,255,255,.28)}
+body.aurelis-account-page .aurelis-auth-eyebrow{color:var(--aurelis-green);font:700 .62rem/1.4 var(--aurelis-sans);letter-spacing:.16em;text-transform:uppercase}
+body.aurelis-account-page .aurelis-auth-card h1{margin-top:13px;font-size:clamp(2.8rem,8vw,4.65rem);line-height:.94}
+body.aurelis-account-page .aurelis-auth-intro{max-width:430px;margin:17px 0 25px;color:var(--aurelis-muted);font-size:.94rem;line-height:1.75}
+.aurelis-qid-entry{position:relative;padding:23px 21px 21px;border:1px solid rgba(172,128,80,.32);border-radius:5px;background:rgba(255,255,255,.56);text-align:center}
+.aurelis-qid-mark{color:var(--aurelis-gold);font-size:1.45rem}
+.aurelis-qid-label{margin-top:7px;color:var(--aurelis-green);font:800 .58rem/1.4 var(--aurelis-sans);letter-spacing:.17em}
+.aurelis-qid-entry h2{margin-top:8px;color:var(--aurelis-blue-deep);font-size:1.75rem;font-weight:500;line-height:1.1;letter-spacing:-.04em}
+.aurelis-qid-copy{margin:9px auto 18px;color:var(--aurelis-muted);font:500 .78rem/1.65 var(--aurelis-sans)}
+.aurelis-qid-start{display:flex;width:100%;min-height:49px;align-items:center;justify-content:space-between;gap:14px;padding:0 17px;border:1px solid var(--aurelis-blue);border-radius:4px;color:#fffaf2;background:var(--aurelis-blue);font:700 .7rem/1 var(--aurelis-sans);letter-spacing:.035em;cursor:pointer;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+.aurelis-qid-start span:last-child{color:#e7cda9;font-size:1.1rem}
+.aurelis-qid-start:hover:not(:disabled){border-color:var(--aurelis-green);background:var(--aurelis-green);transform:translateY(-1px)}
+.aurelis-qid-start:disabled{opacity:.55;cursor:not-allowed}
+.aurelis-qid-fallback{margin-top:17px;padding-top:15px;border-top:1px solid var(--aurelis-line)}
+.aurelis-qid-fallback p{margin-bottom:11px;color:var(--aurelis-muted);font:600 .68rem/1.5 var(--aurelis-sans)}
+.aurelis-qid-fallback[hidden]{display:none!important}
+#quiet-google-button{display:flex;justify-content:center;min-height:42px}
+.aurelis-auth-user{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:18px;padding:18px;border:1px solid rgba(54,90,78,.24);border-radius:5px;background:rgba(230,242,233,.48)}
+.aurelis-auth-user[hidden]{display:none!important}
+.aurelis-auth-user img{width:54px;height:54px;flex:0 0 auto;border:2px solid #fff;border-radius:50%;object-fit:cover}
+.aurelis-auth-user-copy{min-width:0;flex:1}
+.aurelis-auth-user-name{color:var(--aurelis-blue);font-size:1.05rem;font-weight:700}
+.aurelis-auth-user-email{color:var(--aurelis-muted);font:.7rem/1.5 var(--aurelis-sans);overflow-wrap:anywhere}
+.aurelis-auth-user-copy small{display:block;margin-top:5px;color:var(--aurelis-green);font:700 .57rem/1.4 var(--aurelis-sans);letter-spacing:.04em;text-transform:uppercase}
+.aurelis-qid-continue{display:inline-flex;min-height:39px;align-items:center;justify-content:center;padding:0 13px;border:1px solid var(--aurelis-blue);border-radius:3px;color:#fffaf2;background:var(--aurelis-blue);font:700 .62rem/1 var(--aurelis-sans)}
+.aurelis-auth-signout{min-height:37px;padding:0 13px;border:1px solid rgba(29,43,58,.2);border-radius:3px;color:var(--aurelis-blue);background:#fffaf2;font:700 .62rem/1 var(--aurelis-sans);cursor:pointer}
+.aurelis-auth-status{min-height:1.5em;margin-top:13px;color:var(--aurelis-green);font:600 .7rem/1.55 var(--aurelis-sans);overflow-wrap:anywhere}
+.aurelis-auth-status[data-state="error"]{color:#9a4646}
+.aurelis-auth-status[data-state="success"]{color:var(--aurelis-green)}
+.aurelis-auth-benefits{margin-top:22px;padding:17px 18px;border-top:1px solid var(--aurelis-line);border-bottom:1px solid var(--aurelis-line)}
+.aurelis-auth-benefits h3{margin-bottom:10px;color:var(--aurelis-blue);font-size:1.18rem;font-weight:500;line-height:1.25}
+.aurelis-auth-benefit{display:flex;align-items:flex-start;gap:12px;padding:8px 0;border-top:1px solid rgba(29,43,58,.08)}
+.aurelis-auth-benefit span{color:var(--aurelis-gold);font:800 .59rem/1.7 var(--aurelis-sans);letter-spacing:.08em}
+.aurelis-auth-benefit p{color:var(--aurelis-muted);font-size:.82rem;line-height:1.6}
+.aurelis-auth-note{margin-top:16px;padding:12px 14px;border-left:2px solid var(--aurelis-gold);border-radius:0 4px 4px 0;color:var(--aurelis-muted);background:rgba(172,128,80,.07);font:.68rem/1.7 var(--aurelis-sans)}
+.aurelis-auth-back{display:inline-flex;margin-top:19px;color:var(--aurelis-rose);font:700 .63rem/1 var(--aurelis-sans);letter-spacing:.07em;text-transform:uppercase}
+.aurelis-shelf-lock{padding:24px 20px;border:1px dashed rgba(172,128,80,.55);border-radius:4px;background:rgba(255,250,242,.56)}
+.aurelis-shelf-lock h3{color:var(--aurelis-blue);font-size:1.65rem;font-weight:500;line-height:1.1}
+.aurelis-shelf-lock p{margin-top:10px;color:var(--aurelis-muted);font-size:.85rem;line-height:1.7}
+.aurelis-shelf-lock a{display:inline-flex;min-height:40px;align-items:center;margin-top:16px;padding:0 13px;border:1px solid var(--aurelis-blue);border-radius:3px;color:#fffaf2;background:var(--aurelis-blue);font:700 .62rem/1 var(--aurelis-sans)}
+@media(max-width:520px){body.aurelis-account-page #main-content{padding:18px 0 38px}body.aurelis-account-page .aurelis-auth-wrap{width:calc(100% - 20px)}body.aurelis-account-page .aurelis-auth-card{padding:24px 18px}body.aurelis-account-page .aurelis-auth-card h1{font-size:clamp(2.6rem,11vw,3.45rem)}.aurelis-qid-entry{padding:20px 15px 17px}.aurelis-auth-user{gap:11px}.aurelis-qid-continue{width:100%}}
