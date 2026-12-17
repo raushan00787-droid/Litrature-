@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
   <meta name="theme-color" content="#202f57" />
+<meta name="mobile-web-app-capable" content="yes" />
 <meta name="description" content="Explore the Fiction Room at Aurelis, a home for stories, characters, chapters, and imagined worlds." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Fiction Room | Aurelis" />
@@ -23,5 +24,6 @@ footer{padding:0 0 30px;color:var(--muted);font:500 .66rem ui-sans-serif,system-
 @media(max-width:700px){.work-picker{width:100%;align-items:stretch;flex-direction:column;gap:9px}.work-picker select{width:100%;min-width:0}}
 </style>
 <link rel="icon" type="image/svg+xml" href="aurelis-icon.svg" />
-<link rel="stylesheet" href="aurelis.css?v=20261217-twilight" /><script src="aurelis.js?v=20261217-twilight" defer></script>
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="stylesheet" href="aurelis.css?v=20261217-core" /><script src="aurelis.js?v=20261217-core" defer></script>
 </head><body><header><div class="wrap"><nav><a class="logo" href="index.html">Aurelis</a><div class="links"><a href="library.html">Library</a><a href="rooms.html">Rooms</a><a href="authors.html">Authors</a><a href="about.html">About</a></div></nav></div></header><div class="map"><div class="wrap"><b>Aurelis</b><i>→</i><span>Library</span><i>→</i><span>Rooms</span><i>→</i><span>Works</span></div></div><main><div class="wrap"><div class="eyebrow label">Room 01 · Fiction</div><h1>Enter the<br><em>stories.</em></h1><p class="intro">A room for novels, chapters, characters and worlds. Fiction can be cinematic, intimate, strange, quiet or vast.</p><a class="back" href="rooms.html">← Back to Rooms</a><div class="work-picker"><label for="aurelis-work-select">Select a work</label><select id="aurelis-work-select" aria-label="Select a work" onchange="if(this.value) window.location.href=this.value"><option value="" selected disabled>Choose from the catalogue…</option><option value="ideas.html#the-miracle-of-being-chosen">Ideas · The Miracle of Being Chosen</option><option value="poetry.html#final-act-title">Poetry · The Final Act</option><option value="the-closest-stranger.html">Fiction · The Closest Stranger</option></select></div><div class="list"><a class="item" href="the-closest-stranger.html"><div><div class="num">01 · Anushka</div><h2>The Closest Stranger</h2><p>Long-form fiction</p></div><span class="arrow">Read ↗</span></a></div></div></main><footer><div class="wrap"><span>© 2026 Aurelis</span><span>Independent Literary House</span></div></footer></body></html>
