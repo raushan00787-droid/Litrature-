@@ -1,7 +1,7 @@
 /* AURELIS offline reading shell. Version bump when core assets change. */
 "use strict";
 
-var CACHE_NAME = "aurelis-shell-v1";
+var CACHE_NAME = "aurelis-shell-v2";
 var APP_FILES = [
   "./",
   "./index.html",
@@ -17,8 +17,8 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis.css?v=20261217-core",
-  "./aurelis.js?v=20261217-core",
+  "./aurelis.css?v=20261217-core2",
+  "./aurelis.js?v=20261217-core2",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",
   "./manifest.webmanifest"
