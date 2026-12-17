@@ -287,3 +287,34 @@ drop trigger if exists aurelis_story_likes_after_delete on public.aurelis_story_
 create trigger aurelis_story_likes_after_delete
   after delete on public.aurelis_story_likes
   for each row execute function public.aurelis_update_story_like_count();
+
+ 
+-- Keep publishing metadata aligned with the age-appropriate UI choices.
+do $$
+begin
+  if not exists (select 1 from pg_constraint where conname = 'aurelis_story_rating_allowed') then
+    alter table public.aurelis_stories
+      add constraint aurelis_story_rating_allowed
+      check (content_rating in ('Everyone','Teen')) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'aurelis_story_completion_allowed') then
+    alter table public.aurelis_stories
+      add constraint aurelis_story_completion_allowed
+      check (completion_status in ('Ongoing','Completed','On hiatus')) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'aurelis_story_notes_allowed') then
+    alter table public.aurelis_stories
+      add constraint aurelis_story_notes_allowed
+      check (content_notes <@ array['Mild violence','Strong language','Sensitive themes']::text[]) not valid;
+  end if;
+  if not exists (select 1 from pg_constraint where conname = 'aurelis_story_tags_limit') then
+    alter table public.aurelis_stories
+      add constraint aurelis_story_tags_limit
+      check (cardinality(tags) <= 8) not valid;
+  end if;
+end $$;
+
+alter table public.aurelis_stories validate constraint aurelis_story_rating_allowed;
+alter table public.aurelis_stories validate constraint aurelis_story_completion_allowed;
+alter table public.aurelis_stories validate constraint aurelis_story_notes_allowed;
+alter table public.aurelis_stories validate constraint aurelis_story_tags_limit;
