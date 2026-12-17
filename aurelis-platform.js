@@ -158,9 +158,9 @@ async function loadWriter(){
    }
   }
   var words=$("writer-content"),wordCount=$("writer-word-count");
-  if(words&&wordCount)words.addEventListener("input",function(){wordCount.textContent=(words.value.trim().match(/\S+/g)||[]).length+" words";});
+  if(words&&wordCount)words.oninput=function(){wordCount.textContent=(words.value.trim().match(/\S+/g)||[]).length+" words";};
   form.onsubmit=async function(e){e.preventDefault();await saveStory("draft");};
-  $("writer-publish").addEventListener("click",function(){saveStory("published");});
+  $("writer-publish").onclick=function(){saveStory("published");};
   async function saveStory(targetStatus){
    var title=$("writer-title").value.trim(),content=$("writer-content").value.trim();
    if(title.length<2||content.length<20){status("writer-status","Add a title and at least a little story text before saving.","error");return;}
@@ -218,6 +218,6 @@ async function boot(){
  if(page==="reader")await loadReader();
  if(page==="profile")await loadPublicProfile();
 }
-if(db){db.auth.onAuthStateChange(function(){if(page==="my-id"||page==="writer")boot();});}
+if(db){db.auth.onAuthStateChange(function(){if((event==="SIGNED_IN"||event==="SIGNED_OUT"||event==="TOKEN_REFRESHED")&&(page==="my-id"||page==="writer"))setTimeout(boot,0);});}
 boot();
 })();
