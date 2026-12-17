@@ -883,3 +883,258 @@ body.aurelis-story .aurelis-mote { opacity: .07; }
   .aurelis-mote,
   .aurelis-paper-fleck { opacity: .08; }
 }
+
+
+/* AURELIS TWILIGHT EDITION — the existing house, under a living evening sky. */
+/* Scenic layer: all movement stays behind the existing interface. */
+body:not(.aurelis-story) {
+  background: transparent;
+}
+body:not(.aurelis-story)::before {
+  opacity: .08;
+}
+.aurelis-atmosphere {
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(22,31,66,.12), rgba(65,69,132,.02) 46%, rgba(232,190,219,.08)),
+    url("aurelis-twilight.svg") center center / cover no-repeat;
+}
+.aurelis-atmosphere::before {
+  top: -28%;
+  left: -18%;
+  width: min(65vw, 760px);
+  background: radial-gradient(circle, rgba(255,210,231,.30), rgba(255,210,231,0) 69%);
+  opacity: .3;
+}
+.aurelis-atmosphere::after {
+  right: -25%;
+  bottom: -38%;
+  width: min(72vw, 820px);
+  background: radial-gradient(circle, rgba(181,169,235,.3), rgba(181,169,235,0) 69%);
+  opacity: .28;
+}
+.aurelis-petal {
+  position: absolute;
+  left: var(--x);
+  top: -8%;
+  width: var(--size);
+  height: calc(var(--size) * .62);
+  border-radius: 100% 0 100% 0;
+  background: linear-gradient(135deg, #fff0f5 0%, #f5b4d0 62%, #dc89b4 100%);
+  box-shadow: 0 0 12px rgba(255,205,230,.34);
+  opacity: 0;
+  transform: rotate(var(--tilt));
+  animation: aurelis-petal-fall var(--duration) linear var(--delay) infinite;
+}
+@keyframes aurelis-petal-fall {
+  0% { transform: translate3d(0,-5vh,0) rotate(var(--tilt)); opacity:0; }
+  9% { opacity:.72; }
+  76% { opacity:.48; }
+  100% { transform: translate3d(var(--drift),112vh,0) rotate(calc(var(--tilt) + 310deg)); opacity:0; }
+}
+.aurelis-streak {
+  position:absolute;
+  left:var(--x);
+  top:var(--y);
+  width:clamp(60px,10vw,150px);
+  height:1px;
+  transform:rotate(-22deg);
+  transform-origin:left center;
+  background:linear-gradient(90deg,rgba(255,226,241,0),rgba(255,226,241,.86),rgba(255,226,241,0));
+  filter:drop-shadow(0 0 5px rgba(255,224,242,.75));
+  opacity:0;
+  animation:aurelis-streak-pass var(--duration) ease-in-out var(--delay) infinite;
+}
+@keyframes aurelis-streak-pass {
+  0%, 78%, 100% { opacity:0; transform:translate3d(0,0,0) rotate(-22deg); }
+  81% { opacity:.9; }
+  89% { opacity:0; transform:translate3d(70px,45px,0) rotate(-22deg); }
+}
+
+/* Keep the masthead legible over the twilight artwork. */
+body:not(.aurelis-story) header {
+  color:#fff7f7;
+  background:rgba(22,32,66,.72);
+  border-bottom-color:rgba(255,232,243,.22);
+  box-shadow:0 8px 28px rgba(17,25,58,.12);
+}
+body:not(.aurelis-story) header .logo,
+body:not(.aurelis-story) header .links,
+body:not(.aurelis-story) header .links a,
+body:not(.aurelis-story) header .links a:hover,
+body:not(.aurelis-story) header .links a.active,
+body:not(.aurelis-story) header .links a[aria-current="page"] {
+  color:#fff7f7;
+}
+body:not(.aurelis-story) header .logo::before { color:#f0c995; }
+body:not(.aurelis-story) header .links a:not(.nav-cta)::after { background:#f4bfd8; }
+body:not(.aurelis-story) header .links a[href*="the-quiet-scribe"] { color:#f3c0d7; }
+body:not(.aurelis-story) header .links .nav-cta {
+  border-color:rgba(255,229,241,.48);
+  background:rgba(255,240,248,.12);
+  box-shadow:0 0 18px rgba(242,180,214,.12);
+}
+body:not(.aurelis-story) header .links .nav-cta:hover {
+  border-color:#f4bfd8;
+  background:rgba(245,190,218,.22);
+}
+body:not(.aurelis-story) .menu-toggle {
+  color:#fff7f7;
+  border-color:rgba(255,232,243,.34);
+  background:rgba(255,240,248,.11);
+}
+body:not(.aurelis-story) .menu-toggle-icon i { background:currentColor; }
+body:not(.aurelis-story) header .links.is-open {
+  border-color:rgba(255,232,243,.22);
+  background:rgba(25,37,76,.97);
+  box-shadow:0 20px 45px rgba(10,17,45,.3);
+}
+body:not(.aurelis-story) header .links.is-open a { border-bottom-color:rgba(255,240,248,.1); }
+
+body:not(.aurelis-story) .house-map,
+body:not(.aurelis-story) .map,
+body:not(.aurelis-story) .crumb {
+  background:rgba(227,216,241,.20);
+  border-bottom-color:rgba(255,235,245,.22);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+body:not(.aurelis-story) .house-map-inner,
+body:not(.aurelis-story) .map .wrap,
+body:not(.aurelis-story) .crumb .wrap { color:rgba(255,245,250,.8); }
+body:not(.aurelis-story) .house-map-inner span:first-child,
+body:not(.aurelis-story) .map b,
+body:not(.aurelis-story) .crumb b { color:#f3d3ad; }
+body:not(.aurelis-story) .house-map-inner [aria-current="page"],
+body:not(.aurelis-story) .map .wrap [aria-current="page"],
+body:not(.aurelis-story) .crumb .wrap [aria-current="page"] { color:#fff; }
+
+/* The home hero keeps its exact grid and content; only its atmosphere changes. */
+body:not(.aurelis-story) .hero {
+  border-bottom-color:rgba(255,235,245,.2);
+  background:linear-gradient(180deg,rgba(30,43,85,.08),rgba(57,60,116,.02));
+}
+body:not(.aurelis-story) .hero .label,
+body:not(.aurelis-story) .label,
+body:not(.aurelis-story) .eyebrow { color:#f2d3ad; }
+body:not(.aurelis-story) .hero h1 { color:#fff9fc; text-shadow:0 4px 26px rgba(25,31,74,.2); }
+body:not(.aurelis-story) .hero h1 em { color:#f2bfd4; }
+body:not(.aurelis-story) .hero-text {
+  color:rgba(255,246,250,.88);
+  text-shadow:0 2px 16px rgba(20,30,73,.18);
+}
+body:not(.aurelis-story) .button.secondary {
+  color:#fff7fb;
+  border-color:rgba(255,232,243,.54);
+  background:rgba(255,240,248,.13);
+  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(8px);
+}
+body:not(.aurelis-story) .button.secondary:hover {
+  border-color:#f5c0d8;
+  background:rgba(255,240,248,.24);
+}
+body:not(.aurelis-story) .hero-card {
+  border:1px solid rgba(255,203,228,.7);
+  background:
+    radial-gradient(circle at 82% 12%,rgba(245,194,218,.22),transparent 25%),
+    linear-gradient(145deg,rgba(34,52,99,.97),rgba(20,34,69,.98) 80%);
+  box-shadow:
+    0 24px 58px rgba(17,26,65,.28),
+    0 0 0 1px rgba(255,231,241,.12),
+    0 0 34px rgba(238,164,208,.17);
+}
+body:not(.aurelis-story) .hero-card::after {
+  border-color:rgba(242,208,225,.27);
+}
+body:not(.aurelis-story) .hero-card .card-bottom a { color:#f2d2a9; }
+body:not(.aurelis-story) .hero-card .card-bottom a:hover { color:#fff; }
+
+/* The existing quote, library rows, rooms and author cards become soft glass panels. */
+body:not(.aurelis-story) .mini-note {
+  background:rgba(239,229,247,.76);
+  border-color:rgba(255,236,245,.58);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+body:not(.aurelis-story) .mini-note p { color:#805b80; }
+body:not(.aurelis-story) .mini-note span { color:#45516d; }
+body:not(.aurelis-story) #library.block,
+body:not(.aurelis-story) #authors.block {
+  background:rgba(242,236,248,.86);
+  border-bottom-color:rgba(255,245,251,.75);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+body:not(.aurelis-story) #rooms.block {
+  background:rgba(208,207,237,.76);
+  border-bottom-color:rgba(255,245,251,.48);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+}
+body:not(.aurelis-story) .heading-row h2 { color:#1c3154; }
+body:not(.aurelis-story) .heading-row > p { color:#566079; }
+body:not(.aurelis-story) .work { border-color:rgba(34,52,82,.18); }
+body:not(.aurelis-story) .work-title { color:#203451; }
+body:not(.aurelis-story) .work-note { color:#5e6980; }
+body:not(.aurelis-story) .work-num,
+body:not(.aurelis-story) .work-arrow { color:#a879a0; }
+body:not(.aurelis-story) .room {
+  border-color:rgba(255,243,250,.8);
+  background:rgba(250,245,251,.66);
+  box-shadow:0 12px 34px rgba(46,48,92,.08);
+}
+body:not(.aurelis-story) .room:hover {
+  border-color:rgba(190,127,167,.62);
+  background:rgba(255,249,253,.88);
+  box-shadow:0 18px 44px rgba(46,48,92,.15),0 0 24px rgba(239,173,210,.14);
+}
+body:not(.aurelis-story) .room h3 { color:#203451; }
+body:not(.aurelis-story) .room p { color:#58627a; }
+body:not(.aurelis-story) .room-foot { color:#516a70; border-top-color:rgba(34,52,82,.17); }
+body:not(.aurelis-story) .person {
+  background:rgba(250,245,251,.72);
+  border-top-color:#a879a0;
+  box-shadow:0 12px 34px rgba(46,48,92,.08);
+}
+body:not(.aurelis-story) .person h3 { color:#203451; }
+body:not(.aurelis-story) .person p { color:#58627a; }
+body:not(.aurelis-story) .person .role { color:#93658b; }
+body:not(.aurelis-story) .closing-box {
+  border:1px solid rgba(255,210,232,.46);
+  background:
+    radial-gradient(circle at 90% 10%,rgba(229,163,205,.2),transparent 24rem),
+    linear-gradient(135deg,#263e72,#172b4c 85%);
+  box-shadow:0 24px 60px rgba(20,28,70,.2),0 0 30px rgba(236,173,212,.12);
+}
+body:not(.aurelis-story) footer {
+  color:rgba(255,244,250,.83);
+}
+body:not(.aurelis-story) footer .footer-inner { border-top-color:rgba(255,236,245,.25); }
+
+/* Secondary pages keep their typography and structure on a calm readable surface. */
+body:not(.aurelis-story) main:not(#home) {
+  background:rgba(241,235,248,.90);
+  -webkit-backdrop-filter:blur(12px);
+  backdrop-filter:blur(12px);
+  border-top:1px solid rgba(255,242,250,.7);
+  border-bottom:1px solid rgba(255,242,250,.7);
+}
+body:not(.aurelis-story) main:not(#home) h1,
+body:not(.aurelis-story) main:not(#home) h2,
+body:not(.aurelis-story) main:not(#home) h3 { color:#203451; }
+body:not(.aurelis-story) main:not(#home) .label,
+body:not(.aurelis-story) main:not(#home) .eyebrow { color:#85658b; }
+
+/* Motion stays light; the image-like scenery itself is a single optimized SVG. */
+.aurelis-petal { pointer-events:none; }
+body.aurelis-story .aurelis-atmosphere { display:none; }
+@media (max-width:680px) {
+  body:not(.aurelis-story) .hero { background:linear-gradient(180deg,rgba(30,43,85,.05),rgba(57,60,116,.02)); }
+  body:not(.aurelis-story) #library.block,
+  body:not(.aurelis-story) #rooms.block,
+  body:not(.aurelis-story) #authors.block { -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .aurelis-petal,.aurelis-streak { animation:none !important; display:none !important; }
+}
