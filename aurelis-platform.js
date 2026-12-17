@@ -32,6 +32,7 @@ async function ensureProfile(user){
  return created.data;
 }
 function storyUrl(id){return "read.html?id="+encodeURIComponent(id);}
+var STATIC_STORIES=[{id:"static-closest",title:"The Closest Stranger",summary:"A long-form story by Anushka.",category:"Fiction",username:"Anushka",href:"the-closest-stranger.html"},{id:"static-final",title:"The Final Act",summary:"English poetry by Raushan Raj.",category:"Poetry",username:"Raushan Raj",href:"poetry.html#final-act-title"},{id:"static-miracle",title:"The Miracle of Being Chosen",summary:"A philosophical reflection by Raushan Raj.",category:"Ideas",username:"Raushan Raj",href:"ideas.html#the-miracle-of-being-chosen"}];
 function storyCard(story,compact){
  var card=make("article","platform-story-card");
  var cover=make("div","platform-story-cover platform-cover-"+escapeSlug(story.category||"fiction"),(story.category||"STORY").toUpperCase());
@@ -39,7 +40,7 @@ function storyCard(story,compact){
  var title=make("h3","",story.title||"Untitled story");
  var summary=make("p","",story.summary||"A story published on AURELIS.");
  var meta=make("div","platform-story-meta","@"+((story.aurelis_profiles&&story.aurelis_profiles.username)||story.username||"author")+" · "+(story.category||"Fiction"));
- var link=make("a","platform-story-open",compact?"Open ↗":"Read story ↗");link.href=storyUrl(story.id);
+ var link=make("a","platform-story-open",compact?"Open ↗":"Read story ↗");link.href=story.href||storyUrl(story.id);
  body.append(meta,title,summary,link);card.append(cover,body);return card;
 }
 function splitStoryContent(host,content){
@@ -50,6 +51,7 @@ function splitStoryContent(host,content){
  });
 }
 async function fetchPublished(query,limit){
+ if(!db){var q=(query||"").trim().toLowerCase();return STATIC_STORIES.filter(function(s){return !q||(s.title+" "+s.summary+" "+s.category+" "+s.username).toLowerCase().indexOf(q)!==-1;}).slice(0,limit||24);}
  var request=db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id").eq("status","published").order("published_at",{ascending:false}).limit(limit||24);
  if(query){
   var q=query.replace(/[%,()]/g," ").trim().slice(0,80);
@@ -83,12 +85,12 @@ async function loadDiscover(){
  var timer=0;
  async function run(){
   var q=input.value.trim();
-  if(!configured){messageBox(host,"Search of community stories will turn on after the AURELIS backend is configured.");return;}
   messageBox(host,"Searching AURELIS…");
   try{
    var stories=await fetchPublished(q,40);host.replaceChildren();
    if(count)count.textContent=stories.length+" "+(stories.length===1?"story":"stories");
    if(!stories.length){messageBox(host,q?"No published stories matched that search.":"The public shelves are waiting for their first community story.");return;}
+   if(!configured&&count)count.textContent+=" · Showing the original public catalogue while community publishing is being connected";
    stories.forEach(function(s){host.appendChild(storyCard(s,false));});
   }catch(e){messageBox(host,"Search is temporarily unavailable.");console.error(e);}
  }
