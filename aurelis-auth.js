@@ -5,7 +5,7 @@
 var GOOGLE_CLIENT_ID="385405941998-7m2k8s6ghgdui067u9quq9n651j6vu0u.apps.googleusercontent.com";
 var PROFILE_KEY="quietScribeGoogleProfile",MODE_KEY="quietScribeMode";
 var cfg=window.AURELIS_BACKEND||{};
-var backendConfigured=!!(window.supabase&&cfg.supabaseUrl&&cfg.supabaseAnonKey&&!/YOUR_|PASTE_/i.test(cfg.supabaseUrl+cfg.supabaseAnonKey));
+var backendConfigured=!!(window.supabase&&typeof window.supabase.createClient==="function"&&cfg.supabaseUrl&&cfg.supabaseAnonKey&&!/YOUR_|PASTE_/i.test(cfg.supabaseUrl+cfg.supabaseAnonKey));
 var db=backendConfigured?window.supabase.createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}):null;
 window.AURELIS_AUTH={client:db,backendConfigured:backendConfigured};
 var $=function(id){return document.getElementById(id);};
