@@ -222,6 +222,7 @@ function loadLocalMyId(){
   if(!visible.length){messageBox(host,query?"No drafts match that filter.":"Your writing shelf is empty. Start your first story.");return;}
   visible.forEach(function(d){
    var row=make("div","platform-my-story platform-draft-management"),copy=make("div","platform-draft-copy");
+   if(d.cover_data_url){var cover=make("img","platform-draft-thumb");cover.src=d.cover_data_url;cover.alt="";row.appendChild(cover);}
    var words=(d.chapters||[]).reduce(function(total,ch){return total+String(ch.content||"").trim().split(/\s+/).filter(Boolean).length;},0);
    copy.append(make("strong","",d.title||"Untitled draft"),make("small","",String(d.category||"Fiction")+" · "+words+" words · "+new Date(d.updated_at||Date.now()).toLocaleDateString()));
    var actions=make("div","platform-my-actions");
