@@ -628,6 +628,8 @@ async function loadPublicProfile(){
   if(p.error)throw p.error;if(!p.data){status("public-profile-status","This author ID could not be found.");return;}
   var profile=p.data;
   setText("public-profile-name",profile.display_name);setText("public-profile-handle","@"+profile.username);setText("public-profile-bio",profile.bio);
+  var avatar=$("public-profile-avatar");
+  if(avatar){avatar.replaceChildren();if(profile.avatar_url){var image=make("img","");image.src=profile.avatar_url;image.alt=profile.display_name+" profile photo";avatar.appendChild(image);}else avatar.textContent=(profile.display_name||"A").charAt(0).toUpperCase();}
   var stories=await db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id,cover_url").eq("author_id",profile.id).eq("status","published").order("published_at",{ascending:false});
   if(stories.error)throw stories.error;
   var list=host;list.replaceChildren();if(!stories.data.length)messageBox(list,"No public stories yet.");
