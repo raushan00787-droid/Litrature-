@@ -1,11 +1,13 @@
 /* AURELIS offline reading shell. Version bump when core assets change. */
 "use strict";
 
-var CACHE_NAME = "aurelis-shell-v4";
+var CACHE_NAME = "aurelis-shell-v5";
 var APP_FILES = [
   "./",
   "./index.html",
   "./account.html",
+  "./aurelis-auth.js",
+  "./firebase-config.js",
   "./library.html",
   "./rooms.html",
   "./fiction.html",
