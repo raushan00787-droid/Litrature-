@@ -128,35 +128,27 @@
 
   if (links) {
     links.id = links.id || "aurelis-primary-links";
-    var anchors = Array.prototype.slice.call(links.querySelectorAll("a[href]"));
-    anchors.forEach(function (a) {
-      var fileName = (a.getAttribute("href") || "").split("?")[0].split("#")[0];
-      if (fileName === "rooms.html" || a.href.indexOf("the-quiet-scribe.pages.dev") !== -1) a.remove();
-      else if (fileName === "library.html") a.textContent = "Stories";
+    links.replaceChildren();
+    [
+      {href:"index.html",label:"Home"},
+      {href:"discover.html",label:"Discover"},
+      {href:"my-id.html",label:"My ID"},
+      {href:"write.html",label:"＋ Write",className:"nav-cta"}
+    ].forEach(function(item){
+      var link=document.createElement("a");
+      link.href=item.href;link.textContent=item.label;
+      if(item.className)link.className=item.className;
+      links.appendChild(link);
     });
-    var hasStudio = !!links.querySelector('a[href="studio.html"]');
-    var hasAccount = !!links.querySelector('a[href="account.html"]');
-    if (!hasStudio) {
-      var studioLink = document.createElement("a");
-      studioLink.href = "studio.html";
-      studioLink.textContent = "Writer Studio";
-      links.appendChild(studioLink);
-    }
-    if (!hasAccount) {
-      var accountLink = document.createElement("a");
-      accountLink.className = "aurelis-account-link";
-      accountLink.href = "account.html";
-      accountLink.textContent = aurelisHasQuietId() ? "Quiet ID" : (localStorage.getItem("aurelisAccessMode") === "guest" ? "Guest · Sign in" : "Sign in");
-      links.appendChild(accountLink);
-    }
 
     var file = location.pathname.split("/").pop() || "index.html";
     var currentSection = file;
-    if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "library.html";
+    if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "discover.html";
     if (file === "the-closest-stranger.html") currentSection = "library.html";
     if (["author-raushan.html", "author-anushka.html"].indexOf(file) !== -1) currentSection = "authors.html";
-    if (file === "account.html") currentSection = "account.html";
-    if (file === "studio.html") currentSection = "studio.html";
+    if (file === "account.html" || file === "profile.html") currentSection = "my-id.html";
+    if (file === "studio.html" || file === "write.html") currentSection = "write.html";
+    if (file === "read.html") currentSection = "discover.html";
     Array.prototype.slice.call(links.querySelectorAll("a[href]")).forEach(function (a) {
       try {
         var target = new URL(a.href, location.href);
@@ -217,7 +209,12 @@
     "authors.html": [{label:"Aurelis", href:"index.html"},{label:"Authors", current:true}],
     "author-anushka.html": [{label:"Aurelis", href:"index.html"},{label:"Authors", href:"authors.html"},{label:"Anushka", current:true}],
     "author-raushan.html": [{label:"Aurelis", href:"index.html"},{label:"Authors", href:"authors.html"},{label:"Raushan", current:true}],
-    "studio.html": [{label:"Aurelis", href:"index.html"},{label:"Writer Studio", current:true}],
+    "studio.html": [{label:"Aurelis", href:"index.html"},{label:"Write", current:true}],
+    "write.html": [{label:"Aurelis", href:"index.html"},{label:"Write", current:true}],
+    "discover.html": [{label:"Aurelis", href:"index.html"},{label:"Discover", current:true}],
+    "my-id.html": [{label:"Aurelis", href:"index.html"},{label:"My ID", current:true}],
+    "profile.html": [{label:"Aurelis", href:"index.html"},{label:"Author ID", current:true}],
+    "read.html": [{label:"Aurelis", href:"index.html"},{label:"Discover", href:"discover.html"},{label:"Story", current:true}],
     "about.html": [{label:"Aurelis", href:"index.html"},{label:"About", current:true}],
     "elsewhere.html": [{label:"Aurelis", href:"index.html"},{label:"Elsewhere", current:true}],
     "the-closest-stranger.html": [{label:"Aurelis", href:"index.html"},{label:"Library", href:"library.html"},{label:"Fiction", href:"fiction.html"},{label:"The Closest Stranger", current:true}]
