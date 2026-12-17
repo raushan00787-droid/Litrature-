@@ -1,14 +1,21 @@
 /* AURELIS offline reading shell. Version bump when core assets change. */
 "use strict";
 
-var CACHE_NAME = "aurelis-shell-v13";
+var CACHE_NAME = "aurelis-shell-v14";
 var APP_FILES = [
   "./",
   "./index.html",
   "./account.html",
   "./studio.html",
+  "./discover.html",
+  "./my-id.html",
+  "./write.html",
+  "./read.html",
+  "./profile.html",
+  "./aurelis-platform.js?v=20261217-wattpad1",
+  "./aurelis-platform-config.js?v=20261217-wattpad1",
   "./aurelis-studio.js?v=20261218-authors1",
-  "./aurelis-auth.js?v=20261217-id-create1",
+  "./aurelis-auth.js?v=20261217-wattpad1",
   "./library.html",
   "./rooms.html",
   "./fiction.html",
@@ -21,11 +28,11 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis.css?v=20261217-id-create1",
-  "./aurelis.css?v=20261218-author-house2",
-  "./aurelis.js?v=20261217-id-create1",
-  "./aurelis.js?v=20261218-authors1",
-  "./aurelis.js?v=20261217-guest-entry1",
+  "./aurelis.css?v=20261217-wattpad1",
+  "./aurelis.css?v=20261217-wattpad1",
+  "./aurelis.js?v=20261217-wattpad1",
+  "./aurelis.js?v=20261217-wattpad1",
+  "./aurelis.js?v=20261217-wattpad1",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",
   "./manifest.webmanifest"
