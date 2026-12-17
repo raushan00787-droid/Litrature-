@@ -250,7 +250,18 @@ async function loadMyId(){
     });
    }
   }
-  var profileLink=$("public-profile-link");if(profileLink)profileLink.href="profile.html?u="+encodeURIComponent(profile.username);
+  var profileLink=$("public-profile-link");
+  var publicProfileUrl=new URL("profile.html?u="+encodeURIComponent(profile.username),location.href).href;
+  if(profileLink)profileLink.href=publicProfileUrl;
+  var copyProfile=$("copy-profile-link");
+  if(copyProfile)copyProfile.onclick=async function(){
+   try{
+    await navigator.clipboard.writeText(publicProfileUrl);
+    status("profile-status","Your public author ID link has been copied.","success");
+   }catch(copyError){
+    status("profile-status","Copy is unavailable here. Your public link is: "+publicProfileUrl,"warning");
+   }
+  };
   var profileForm=$("profile-form");
   if(profileForm)profileForm.onsubmit=async function(e){
    e.preventDefault();status("profile-status","Saving profile…");
