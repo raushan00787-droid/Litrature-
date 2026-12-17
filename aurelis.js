@@ -204,7 +204,8 @@
     bottomNav.setAttribute("aria-label","Main sections");
     var fileName=location.pathname.split("/").pop()||"index.html";
     var activeTab="home";
-    if(["discover.html","read.html","the-closest-stranger.html","fiction.html","poetry.html","ideas.html","archive.html","library.html"].indexOf(fileName)!==-1)activeTab="discover";
+    if(["discover.html","read.html","the-closest-stranger.html","fiction.html","poetry.html","ideas.html","archive.html"].indexOf(fileName)!==-1)activeTab="discover";
+    if(fileName==="library.html")activeTab="library";
     if(["write.html","studio.html"].indexOf(fileName)!==-1)activeTab="write";
     if(["my-id.html","account.html","profile.html"].indexOf(fileName)!==-1)activeTab="my-id";
     var tabItems=[
