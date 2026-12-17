@@ -196,6 +196,34 @@
   }
 
 
+  /* Mobile-first app navigation: AURELIS keeps its own editorial visual language. */
+  if (!document.querySelector(".aurelis-bottom-nav")) {
+    var bottomNav=document.createElement("nav");
+    bottomNav.className="aurelis-bottom-nav";
+    bottomNav.setAttribute("aria-label","Main sections");
+    var fileName=location.pathname.split("/").pop()||"index.html";
+    var activeTab="home";
+    if(["discover.html","read.html","the-closest-stranger.html","fiction.html","poetry.html","ideas.html","archive.html","library.html"].indexOf(fileName)!==-1)activeTab="discover";
+    if(["write.html","studio.html"].indexOf(fileName)!==-1)activeTab="write";
+    if(["my-id.html","account.html","profile.html"].indexOf(fileName)!==-1)activeTab="my-id";
+    var tabItems=[
+      {id:"home",href:"index.html",icon:"⌂",label:"Home"},
+      {id:"discover",href:"discover.html",icon:"⌕",label:"Discover"},
+      {id:"write",href:"write.html",icon:"＋",label:"Write",featured:true},
+      {id:"library",href:"library.html",icon:"▤",label:"Library"},
+      {id:"my-id",href:"my-id.html",icon:"♙",label:"My ID"}
+    ];
+    tabItems.forEach(function(tab){
+      var a=document.createElement("a");a.className="aurelis-tab"+(tab.featured?" aurelis-tab-featured":"");
+      a.href=tab.href;a.setAttribute("aria-label",tab.label);
+      if(tab.id===activeTab){a.classList.add("active");a.setAttribute("aria-current","page");}
+      var icon=document.createElement("span");icon.className="aurelis-tab-icon";icon.setAttribute("aria-hidden","true");icon.textContent=tab.icon;
+      var label=document.createElement("span");label.className="aurelis-tab-label";label.textContent=tab.label;
+      a.append(icon,label);bottomNav.appendChild(a);
+    });
+    body.appendChild(bottomNav);
+  }
+
   /* Keep the location trail accurate on every page, not just the homepage. */
   var pageFile = location.pathname.split("/").pop() || "index.html";
   var breadcrumbMap = {
