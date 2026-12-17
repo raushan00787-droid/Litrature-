@@ -8,40 +8,42 @@
 <title>Create or Sign in | AURELIS</title>
 <link rel="icon" type="image/svg+xml" href="aurelis-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="aurelis.css?v=20261218-author-house2">
+<link rel="stylesheet" href="aurelis.css?v=20261217-wattpad1">
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<script src="aurelis.js?v=20261218-authors1" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="aurelis-platform-config.js?v=20261217-wattpad1"></script>
+<script src="aurelis.js?v=20261217-wattpad1" defer></script>
 </head>
 <body class="aurelis-account-page">
 <header><div class="wrap nav">
 <a class="logo" href="index.html">Aurelis</a>
 <nav class="links" aria-label="Main navigation">
-<a href="library.html">Library</a><a href="rooms.html">Rooms</a><a href="authors.html">Authors</a><a href="about.html">About</a>
+<a href="index.html">Home</a><a href="discover.html">Discover</a><a href="my-id.html">My ID</a><a href="write.html">Write</a>
 </nav>
 </div></header>
 <main id="main-content"><div class="aurelis-auth-wrap">
 <section class="aurelis-auth-card" aria-labelledby="auth-title">
 <p class="aurelis-auth-eyebrow">A new beginning, or a familiar return</p>
 <h1 id="auth-title">Make yourself <em>at home.</em></h1>
-<p class="aurelis-auth-intro">You do not need to have used The Quiet Scribe before. Start your Quiet Scribe ID right here in AURELIS, then use the same Google account there whenever you are ready.</p>
+<p class="aurelis-auth-intro">You do not need to have used Quiet Scribe ID before. Start your Quiet Scribe ID right here in AURELIS, then use the same Google account there whenever you are ready.</p>
 <div class="aurelis-qid-entry" id="quiet-id-entry">
 <span class="aurelis-qid-mark" aria-hidden="true">✦</span>
 <div class="aurelis-id-mode" role="group" aria-label="Choose account action">
 <button type="button" id="qid-new" aria-pressed="true">I'm new here</button>
 <button type="button" id="qid-existing" aria-pressed="false">I already have an ID</button>
 </div>
-<p class="aurelis-qid-label" id="qid-label">CREATE YOUR QUIET SCRIBE ID</p>
+<p class="aurelis-qid-label" id="qid-label">CREATE YOUR AURELIS ID</p>
 <h2 id="qid-heading">Start fresh with AURELIS.</h2>
 <p class="aurelis-qid-copy" id="qid-copy">Choose a Google account to create your ID. No previous Quiet Scribe account is needed.</p>
 <div id="quiet-google-button" class="aurelis-qid-google"></div>
-<p class="aurelis-qid-provider-note" id="qid-provider-note">Your new ID will use this Google identity on both creative spaces.</p>
+<p class="aurelis-qid-provider-note" id="qid-provider-note">Your AURELIS stories will be published under your own author ID.</p>
 <div class="aurelis-auth-divider"><span>or</span></div>
 <button class="aurelis-guest-button" id="continue-guest" type="button">Continue as Guest</button>
 <p class="aurelis-qid-provider-note">Guests can explore and read. Sign in whenever you are ready to unlock your personal shelf and reading progress.</p>
 </div>
 <section class="aurelis-auth-user" id="signed-in-panel" hidden aria-live="polite">
 <img id="user-avatar" alt="" width="64" height="64" hidden>
-<div class="aurelis-auth-user-copy"><p class="aurelis-auth-user-name" id="user-name"></p><p class="aurelis-auth-user-email" id="user-email"></p><small>Quiet Scribe ID connected on this device</small></div>
+<div class="aurelis-auth-user-copy"><p class="aurelis-auth-user-name" id="user-name"></p><p class="aurelis-auth-user-email" id="user-email"></p><small>AURELIS account connected</small></div>
 <a class="aurelis-qid-continue" id="continue-link" href="index.html">Continue to AURELIS ↗</a>
 <button class="aurelis-auth-signout" id="signout-button" type="button">Sign out</button>
 </section>
@@ -49,11 +51,11 @@
 <section class="aurelis-auth-benefits" aria-label="Account features">
 <h3>Read freely. Sign in for your personal space.</h3>
 <div class="aurelis-auth-benefit"><span>01</span><p>Browse and read public works without an account.</p></div>
-<div class="aurelis-auth-benefit"><span>02</span><p>Connect your ID to save stories and poems to My Shelf.</p></div>
+<div class="aurelis-auth-benefit"><span>02</span><p>Build your own author ID and publish stories under that identity.</p></div>
 <div class="aurelis-auth-benefit"><span>03</span><p>Keep reading progress and resume where you left off.</p></div>
 </section>
-<p class="aurelis-auth-note">The same Google identity is used by both sites. Your sign-in profile is remembered separately in each browser site, while your shelf and reading data remain on this device for now.</p>
+<p class="aurelis-auth-note">The platform was created by Raushan Raj and Anushka. Every member publishes under their own AURELIS ID.</p>
 <a class="aurelis-auth-back" href="index.html">← Return to the house</a>
 </section></div></main>
-<script src="aurelis-auth.js?v=20261217-id-create1" defer></script>
+<script src="aurelis-auth.js?v=20261217-wattpad1" defer></script>
 </body></html>
