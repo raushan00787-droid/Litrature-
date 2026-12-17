@@ -174,7 +174,9 @@ async function loadMyId(){
   var shelfRows=shelfResult.data||[];
   var progressResult=await db.from("aurelis_reading_progress").select("story_id,chapter_index,progress_percent,updated_at").eq("user_id",user.id).order("updated_at",{ascending:false}).limit(12);
   if(progressResult.error)throw progressResult.error;
-  setText("my-id-stats",pubCount+" published · "+draftCount+" drafts · "+shelfRows.length+" saved");
+  var followResult=await db.from("aurelis_follows").select("author_id,created_at").eq("follower_id",user.id).order("created_at",{ascending:false});
+  if(followResult.error)throw followResult.error;
+  setText("my-id-stats",pubCount+" published · "+draftCount+" drafts · "+shelfRows.length+" saved · "+followResult.data.length+" following");
   var storyHost=$("my-id-stories");storyHost.replaceChildren();
   if(!stories.length)messageBox(storyHost,"Your author shelf is empty. Start with your first story.");
   stories.forEach(function(s){
@@ -216,6 +218,31 @@ async function loadMyId(){
      copy.append(make("strong","",s.title),make("small","",s.category+" · "+progress.progress_percent+"% read"));
      var link=make("a","platform-link","Resume");link.href=storyUrl(s.id)+"&chapter="+progress.chapter_index;
      row.append(copy,link);progressHost.appendChild(row);
+    });
+   }
+  }
+  var followingHost=$("my-id-following");
+  if(followingHost){
+   followingHost.replaceChildren();
+   var followingRows=followResult.data||[];
+   if(!followingRows.length)messageBox(followingHost,"You are not following any writers yet. Open an author's profile and tap Follow.");
+   else{
+    var followingIds=followingRows.map(function(row){return row.author_id;});
+    var followingProfiles=await db.from("aurelis_profiles").select("id,username,display_name").in("id",followingIds);
+    if(followingProfiles.error)throw followingProfiles.error;
+    followingProfiles.data.forEach(function(person){
+     var row=make("div","platform-my-story"),copy=make("div","");
+     copy.append(make("strong","",person.display_name),make("small","","@"+person.username));
+     var actions=make("div","platform-my-actions"),open=make("a","platform-link","View profile");
+     open.href="profile.html?u="+encodeURIComponent(person.username);
+     var unfollow=make("button","platform-link","Unfollow");unfollow.type="button";
+     unfollow.addEventListener("click",async function(){
+      var removed=await db.from("aurelis_follows").delete().eq("follower_id",user.id).eq("author_id",person.id);
+      if(removed.error){status("profile-status",removed.error.message,"error");return;}
+      row.remove();
+      status("profile-status","You unfollowed @"+person.username+".","success");
+     });
+     actions.append(open,unfollow);row.append(copy,actions);followingHost.appendChild(row);
     });
    }
   }
