@@ -131,6 +131,14 @@
     var anchors = Array.prototype.slice.call(links.querySelectorAll("a[href]"));
     var hasLibraryCta = anchors.some(function (a) { return a.classList.contains("nav-cta"); });
     var hasScribe = anchors.some(function (a) { return a.href.indexOf("the-quiet-scribe.pages.dev") !== -1; });
+    var hasAccount = anchors.some(function (a) { return a.getAttribute("href") === "account.html"; });
+    if (!hasAccount) {
+      var accountLink = document.createElement("a");
+      accountLink.className = "aurelis-account-link";
+      accountLink.href = "account.html";
+      accountLink.textContent = "Sign in";
+      links.appendChild(accountLink);
+    }
 
     if (!hasLibraryCta) {
       var cta = document.createElement("a");
@@ -153,6 +161,7 @@
     if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "rooms.html";
     if (file === "the-closest-stranger.html") currentSection = "library.html";
     if (["author-raushan.html", "author-anushka.html"].indexOf(file) !== -1) currentSection = "authors.html";
+    if (file === "account.html") currentSection = "account.html";
     Array.prototype.slice.call(links.querySelectorAll("a[href]")).forEach(function (a) {
       try {
         var target = new URL(a.href, location.href);
