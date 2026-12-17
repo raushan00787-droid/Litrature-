@@ -1,0 +1,19 @@
+{
+  "name": "Aurelis | Independent Literary House",
+  "short_name": "Aurelis",
+  "description": "A quiet digital house for stories, poetry, essays and written worlds.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#202f57",
+  "theme_color": "#202f57",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./aurelis-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
