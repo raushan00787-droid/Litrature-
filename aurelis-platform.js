@@ -513,17 +513,45 @@ async function loadReader(){
  }catch(e){status("story-status","Could not open this story: "+e.message,"error");console.error(e);}
 }
 async function loadPublicProfile(){
- var username=new URLSearchParams(location.search).get("u");var host=$("public-profile-stories");
+ var username=new URLSearchParams(location.search).get("u"),host=$("public-profile-stories");
  if(!configured||!username){status("public-profile-status","Author profile not available.");return;}
  try{
-  var p=await db.from("aurelis_profiles").select("id,username,display_name,bio,avatar_url").eq("username",username).maybeSingle();
+  var p=await db.from("aurelis_profiles").select("id,username,display_name,bio,avatar_url,created_at").eq("username",username).maybeSingle();
   if(p.error)throw p.error;if(!p.data){status("public-profile-status","This author ID could not be found.");return;}
-  setText("public-profile-name",p.data.display_name);setText("public-profile-handle","@"+p.data.username);setText("public-profile-bio",p.data.bio);
-  var stories=await db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id").eq("author_id",p.data.id).eq("status","published").order("published_at",{ascending:false});
+  var profile=p.data;
+  setText("public-profile-name",profile.display_name);setText("public-profile-handle","@"+profile.username);setText("public-profile-bio",profile.bio);
+  var stories=await db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id,cover_url").eq("author_id",profile.id).eq("status","published").order("published_at",{ascending:false});
   if(stories.error)throw stories.error;
   var list=host;list.replaceChildren();if(!stories.data.length)messageBox(list,"No public stories yet.");
-  stories.data.forEach(function(s){s.aurelis_profiles=p.data;list.appendChild(storyCard(s,false));});
-  document.title=p.data.display_name+" · AURELIS";
+  stories.data.forEach(function(s){s.aurelis_profiles=profile;list.appendChild(storyCard(s,false));});
+  setText("public-profile-stats",stories.data.length+" published "+(stories.data.length===1?"story":"stories"));
+  var followButton=$("public-profile-follow"),user=await getUser().catch(function(){return null;});
+  if(followButton){
+   if(!user||user.id===profile.id){followButton.hidden=true;}
+   else{
+    followButton.hidden=false;
+    async function refreshFollow(){
+     var check=await db.from("aurelis_follows").select("author_id").eq("follower_id",user.id).eq("author_id",profile.id).maybeSingle();
+     if(check.error)throw check.error;
+     followButton.textContent=check.data?"✓ Following":"＋ Follow";
+    }
+    followButton.onclick=async function(){
+     try{
+      var check=await db.from("aurelis_follows").select("author_id").eq("follower_id",user.id).eq("author_id",profile.id).maybeSingle();
+      if(check.error)throw check.error;
+      if(check.data){
+       var removed=await db.from("aurelis_follows").delete().eq("follower_id",user.id).eq("author_id",profile.id);
+       if(removed.error)throw removed.error;followButton.textContent="＋ Follow";
+      }else{
+       var added=await db.from("aurelis_follows").insert({follower_id:user.id,author_id:profile.id});
+       if(added.error)throw added.error;followButton.textContent="✓ Following";
+      }
+     }catch(e){status("public-profile-status","Could not update follow status: "+e.message,"error");}
+    };
+    await refreshFollow();
+   }
+  }
+  document.title=profile.display_name+" · AURELIS";
   show("public-profile-shell",true);show("public-profile-status",false);
  }catch(e){status("public-profile-status",e.message,"error");console.error(e);}
 }
