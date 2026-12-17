@@ -132,6 +132,7 @@
     [
       {href:"index.html",label:"Home"},
       {href:"discover.html",label:"Discover"},
+      {href:"library.html",label:"Library"},
       {href:"my-id.html",label:"My ID"},
       {href:"write.html",label:"＋ Write",className:"nav-cta"}
     ].forEach(function(item){
@@ -143,7 +144,7 @@
 
     var file = location.pathname.split("/").pop() || "index.html";
     var currentSection = file;
-    if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "discover.html";
+    if (["fiction.html", "poetry.html", "ideas.html", "archive.html"].indexOf(file) !== -1) currentSection = "library.html";
     if (file === "the-closest-stranger.html") currentSection = "library.html";
     if (["author-raushan.html", "author-anushka.html"].indexOf(file) !== -1) currentSection = "authors.html";
     if (file === "account.html" || file === "profile.html") currentSection = "my-id.html";
