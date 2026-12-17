@@ -1,12 +1,12 @@
 /* AURELIS offline reading shell. Version bump when core assets change. */
 "use strict";
 
-var CACHE_NAME = "aurelis-shell-v10";
+var CACHE_NAME = "aurelis-shell-v11";
 var APP_FILES = [
   "./",
   "./index.html",
   "./account.html",
-  "./aurelis-auth.js?v=20261217-guest-entry1",
+  "./aurelis-auth.js?v=20261217-id-create1",
   "./library.html",
   "./rooms.html",
   "./fiction.html",
@@ -19,7 +19,8 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis.css?v=20261217-guest-entry1",
+  "./aurelis.css?v=20261217-id-create1",
+  "./aurelis.js?v=20261217-id-create1",
   "./aurelis.js?v=20261217-guest-entry1",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",
