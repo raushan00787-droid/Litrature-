@@ -9,6 +9,7 @@ var entry=$("quiet-id-entry"),host=$("quiet-google-button"),status=$("auth-statu
 var panel=$("signed-in-panel"),signout=$("signout-button"),continueLink=$("continue-link");
 var ready=false,rendered=false;
 function setStatus(message,state){status.textContent=message||"";status.dataset.state=state||"info";}
+function syncAccountNav(label){document.querySelectorAll(".aurelis-account-link").forEach(function(link){link.textContent=label;});}
 function readProfile(){
  try{if(localStorage.getItem(MODE_KEY)!=="google")return null;var p=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");return p&&p.sub?p:null;}
  catch(e){return null;}
@@ -24,7 +25,7 @@ function returnTarget(){
  }catch(e){return "index.html";}
 }
 function showSignedIn(profile){
- entry.hidden=true;panel.hidden=false;
+ entry.hidden=true;panel.hidden=false;syncAccountNav("Quiet ID");
  $("user-name").textContent=profile.name||"Quiet Scribe reader";
  $("user-email").textContent=profile.email||"Google identity connected";
  var avatar=$("user-avatar");
@@ -48,12 +49,18 @@ function credentialResponse(response){
   showSignedIn(profile);
  }catch(e){console.error("Quiet Scribe ID sign-in failed:",e);setStatus(e.message||"Sign-in could not be completed.","error");}
 }
-function initGoogle(){
- if(ready||!window.google||!window.google.accounts||!window.google.accounts.id)return;
- window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:credentialResponse,context:"signin"});
- ready=true;
+function renderGoogleButton(){
+ if(!ready||rendered)return;
  window.google.accounts.id.renderButton(host,{type:"standard",theme:"outline",size:"large",text:"continue_with",shape:"rectangular",width:320,logo_alignment:"left"});
  rendered=true;
+}
+function initGoogle(){
+ if(!ready){
+  if(!window.google||!window.google.accounts||!window.google.accounts.id)return;
+  window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:credentialResponse,context:"signin"});
+  ready=true;
+ }
+ renderGoogleButton();
 }
 function waitForGoogle(attempt){
  initGoogle();
@@ -63,9 +70,9 @@ function waitForGoogle(attempt){
 }
 if(signout)signout.addEventListener("click",function(){
  localStorage.removeItem(MODE_KEY);localStorage.removeItem(PROFILE_KEY);
- panel.hidden=true;entry.hidden=false;host.replaceChildren();ready=false;rendered=false;
+ panel.hidden=true;entry.hidden=false;host.replaceChildren();rendered=false;syncAccountNav("Sign in");
  setStatus("You have signed out of AURELIS on this device.","success");
- waitForGoogle(0);
+ if(ready)renderGoogleButton();else waitForGoogle(0);
 });
 var existing=readProfile();if(existing)showSignedIn(existing);else waitForGoogle(0);
 })();
