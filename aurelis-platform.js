@@ -530,6 +530,36 @@ async function loadReader(){
     if(bucket!==lastSavedBucket){lastSavedBucket=bucket;persistProgress(overall);}
    },500);
   },{passive:true});
+  var likeButton=$("reader-like-story");
+  if(likeButton){
+   async function refreshLikes(){
+    var totals=await db.from("aurelis_story_stats").select("like_count").eq("story_id",id).maybeSingle();
+    if(totals.error)throw totals.error;
+    var count=totals.data?totals.data.like_count:0;
+    setText("reader-like-count",String(count));
+    if(user){
+     var liked=await db.from("aurelis_story_likes").select("story_id").eq("user_id",user.id).eq("story_id",id).maybeSingle();
+     if(liked.error)throw liked.error;
+     likeButton.firstChild.textContent=liked.data?"♥ Liked ":"♡ Like ";
+    }else likeButton.firstChild.textContent="♡ Like ";
+   }
+   likeButton.onclick=async function(){
+    try{
+     if(!user){location.href="account.html?return="+encodeURIComponent("read.html?id="+id);return;}
+     var liked=await db.from("aurelis_story_likes").select("story_id").eq("user_id",user.id).eq("story_id",id).maybeSingle();
+     if(liked.error)throw liked.error;
+     if(liked.data){
+      var unlike=await db.from("aurelis_story_likes").delete().eq("user_id",user.id).eq("story_id",id);
+      if(unlike.error)throw unlike.error;
+     }else{
+      var like=await db.from("aurelis_story_likes").insert({user_id:user.id,story_id:id});
+      if(like.error)throw like.error;
+     }
+     await refreshLikes();
+    }catch(e){status("report-status","Could not update your Like: "+e.message,"error");}
+   };
+   await refreshLikes();
+  }
   var shelfButton=$("reader-save-story");
   async function refreshShelf(){
    if(!shelfButton)return;
