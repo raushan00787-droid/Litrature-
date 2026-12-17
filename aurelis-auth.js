@@ -12,7 +12,7 @@ var $=function(id){return document.getElementById(id);};
 var entry=$("quiet-id-entry"),host=$("quiet-google-button"),status=$("auth-status");
 var panel=$("signed-in-panel"),signout=$("signout-button"),continueLink=$("continue-link"),guestButton=$("continue-guest");
 var newOption=$("qid-new"),existingOption=$("qid-existing"),qidLabel=$("qid-label"),qidHeading=$("qid-heading"),qidCopy=$("qid-copy"),qidNote=$("qid-provider-note");
-var accountMode="create",ready=false,rendered=false;
+var accountMode="create",ready=false,rendered=false,pendingNonce="",initPromise=null;
 function setStatus(message,state){if(status){status.textContent=message||"";status.dataset.state=state||"info";}}
 function syncAccountNav(label){document.querySelectorAll(".aurelis-account-link").forEach(function(link){link.textContent=label;});}
 function readProfile(){
@@ -54,7 +54,7 @@ async function credentialResponse(response){
   if(!response||!response.credential)throw new Error("Google did not return a sign-in credential.");
   var profile=decodeGoogleToken(response.credential);
   if(db){
-   var result=await db.auth.signInWithIdToken({provider:"google",token:response.credential});
+   var result=await db.auth.signInWithIdToken({provider:"google",token:response.credential,nonce:pendingNonce});
    if(result.error)throw result.error;
    profile.authUserId=result.data.user.id;
    profile.backendConnected=true;
@@ -84,18 +84,40 @@ function setAccountMode(mode){
  if(ready){host.replaceChildren();rendered=false;renderGoogleButton();}
  setStatus("");
 }
-function initGoogle(){
- if(!ready){
-  if(!window.google||!window.google.accounts||!window.google.accounts.id)return;
-  window.google.accounts.id.initialize({client_id:GOOGLE_CLIENT_ID,callback:credentialResponse,context:"signin"});
-  ready=true;
- }
- renderGoogleButton();
+async function createNoncePair(){
+ if(!window.crypto||!window.crypto.subtle)throw new Error("Secure browser cryptography is unavailable. Open AURELIS over HTTPS.");
+ var bytes=new Uint8Array(32);window.crypto.getRandomValues(bytes);
+ var raw=btoa(Array.from(bytes).map(function(b){return String.fromCharCode(b);}).join(""));
+ var digest=await window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(raw));
+ var hashed=Array.from(new Uint8Array(digest)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
+ return {raw:raw,hashed:hashed};
 }
-function waitForGoogle(attempt){
- initGoogle();if(ready)return;
+function initGoogle(){
+ if(ready)return Promise.resolve(true);
+ if(initPromise)return initPromise;
+ if(!window.google||!window.google.accounts||!window.google.accounts.id)return Promise.resolve(false);
+ initPromise=(async function(){
+  var noncePair=await createNoncePair();
+  pendingNonce=noncePair.raw;
+  window.google.accounts.id.initialize({
+   client_id:GOOGLE_CLIENT_ID,
+   callback:credentialResponse,
+   context:"signin",
+   nonce:noncePair.hashed,
+   use_fedcm_for_prompt:true
+  });
+  ready=true;renderGoogleButton();return true;
+ })().catch(function(error){
+  console.error("AURELIS Google initialization failed:",error);
+  setStatus(error.message||"Google sign-in could not be prepared.","error");
+  return false;
+ }).finally(function(){initPromise=null;});
+ return initPromise;
+}
+async function waitForGoogle(attempt){
+ var ok=await initGoogle();if(ok)return;
  if(attempt<20)window.setTimeout(function(){waitForGoogle(attempt+1);},300);
- else setStatus("Google sign-in is unavailable right now. Check your connection and try again.","error");
+ else if(!ready)setStatus("Google sign-in is unavailable right now. Check your connection and try again.","error");
 }
 if(newOption)newOption.addEventListener("click",function(){setAccountMode("create");});
 if(existingOption)existingOption.addEventListener("click",function(){setAccountMode("existing");});
@@ -105,7 +127,7 @@ if(signout)signout.addEventListener("click",async function(){
  localStorage.removeItem(MODE_KEY);localStorage.removeItem(PROFILE_KEY);localStorage.removeItem("aurelisAccessMode");
  if(panel)panel.hidden=true;if(entry)entry.hidden=false;host.replaceChildren();rendered=false;syncAccountNav("My ID");
  setStatus("You have signed out of AURELIS on this device.","success");
- if(ready)renderGoogleButton();else waitForGoogle(0);
+ window.location.reload();
 });
 setAccountMode("create");
 var existing=readProfile();
