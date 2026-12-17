@@ -424,7 +424,7 @@
     var profile = aurelisRead("quietScribeGoogleProfile", null);
     return profile && typeof profile.sub === "string" && profile.sub ? profile : null;
   }
-  function aurelisHasQuietId() { return !!aurelisQuietIdentity(); }
+  function aurelisHasQuietId() { return localStorage.getItem("aurelisAccessMode") !== "guest" && !!aurelisQuietIdentity(); }
   function aurelisAccountHref(reason) {
     var returnTo = new URL(location.href);
     if (reason === "shelf") returnTo.hash = "aurelis-shelf";
