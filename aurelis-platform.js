@@ -225,6 +225,27 @@ async function loadReader(){
   setText("public-story-author",author.data?"by "+author.data.display_name+" · @"+author.data.username:"AURELIS author");
   document.title=story.title+" | AURELIS";
   splitStoryContent(host,story.content);show("public-story-shell",true);show("story-status",false);
+  var reportButton=$("report-story-button"),reportForm=$("report-form");
+  if(reportButton)reportButton.onclick=async function(){
+   try{
+    var reporter=await getUser();
+    if(!reporter){show("report-signin-note",true);status("report-status","Sign in to send a private report.");return;}
+    show("report-signin-note",false);show("report-form",true);
+   }catch(reportError){status("report-status","Could not verify your account.","error");}
+  };
+  if(reportForm)reportForm.onsubmit=async function(event){
+   event.preventDefault();
+   try{
+    var reporter=await getUser();
+    if(!reporter){show("report-signin-note",true);return;}
+    var submission=await db.from("aurelis_story_reports").insert({
+     story_id:id,reporter_id:reporter.id,reason:$("report-reason").value,details:$("report-details").value.trim()
+    });
+    if(submission.error)throw submission.error;
+    show("report-form",false);status("report-status","Report submitted privately for review. Thank you.","success");
+    reportButton.textContent="Report submitted ✓";reportButton.disabled=true;
+   }catch(reportError){status("report-status","Your report could not be sent: "+reportError.message,"error");}
+  };
  }catch(e){status("story-status","Could not open this story: "+e.message,"error");console.error(e);}
 }
 async function loadPublicProfile(){
