@@ -678,6 +678,9 @@
       if(event.target.closest("[data-reader-theme]")) aurelisWrite(AURELIS_STORE.night,body.classList.contains("reading-night"));
     });
 
+    var storySaveButton = aurelisMakeSaveButton(aurelisWorkById("closest-stranger"),false);
+    storySaveButton.classList.add("aurelis-save-current");
+    tools.insertBefore(storySaveButton,tools.firstChild);
     var savedStory = aurelisProgressFor("closest-stranger");
     var resumeButton = document.createElement("button");
     resumeButton.type="button";resumeButton.className="reader-tool aurelis-resume-button";
@@ -715,6 +718,10 @@
   if (scrollWork) {
     var scrollTarget = pageFile==="poetry.html" ? document.querySelector(".reader") : document.getElementById("the-miracle-of-being-chosen");
     if (scrollTarget) {
+      var articleSaveButton = aurelisMakeSaveButton(scrollWork,false);
+      articleSaveButton.classList.add("aurelis-save-current");
+      var articleTitle = scrollTarget.querySelector("h2");
+      if (articleTitle) articleTitle.insertAdjacentElement("afterend",articleSaveButton);
       var savedScroll = aurelisProgressFor(scrollWork.id);
       var bar=document.createElement("div");bar.className="aurelis-scroll-progress";bar.innerHTML="<span></span>";
       scrollTarget.insertAdjacentElement("beforebegin",bar);
