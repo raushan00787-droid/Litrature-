@@ -14,14 +14,15 @@ The browser never receives a Supabase service-role/secret key or a Google client
 
 1. Create a Supabase project.
 2. Open **SQL Editor** and run the complete contents of `supabase-schema.sql`.
-3. In Supabase **Authentication → Providers → Google**, enable Google and configure it with the existing Quiet Scribe OAuth Web Client ID and its client secret. Enter that secret only in Supabase; never put it in this repository or send it in chat.
-4. In Google Cloud Console, keep the existing AURELIS JavaScript origin:
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://raushan00787-droid.github.io/Litrature-/` and add `https://raushan00787-droid.github.io/Litrature-/**` to the Redirect URLs allowlist. Keep the exact production URL rather than adding broad wildcard domains.
+4. In Supabase **Authentication → Providers → Google**, enable Google and configure it with the existing Quiet Scribe OAuth Web Client ID and its client secret. Enter that secret only in Supabase; never put it in this repository or send it in chat.
+5. In Google Cloud Console, keep the existing AURELIS JavaScript origin:
    `https://raushan00787-droid.github.io`
-5. Add the Supabase callback URL shown by the Supabase Google provider setup to the Google OAuth client's **Authorized redirect URIs**. It will look like:
+6. Add the Supabase callback URL shown by the Supabase Google provider setup to the Google OAuth client's **Authorized redirect URIs**. It will look like:
    `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
    Keep Quiet Scribe's existing origin and redirect URI too.
-6. In Supabase **Project Settings → API**, copy the Project URL and the anon/publishable key into `aurelis-platform-config.js`. These are public browser values. Do not use a service-role/secret key.
-7. Save the config file to GitHub and deploy the AURELIS Pages site.
+7. In Supabase **Project Settings → API**, copy the Project URL and the anon/publishable key into `aurelis-platform-config.js`. These are public browser values. Do not use a service-role/secret key.
+8. Save the config file to GitHub and deploy the AURELIS Pages site.
 
 ## Publishing model
 
