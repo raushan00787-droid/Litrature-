@@ -397,7 +397,20 @@ async function loadReader(){
  try{
   var result=await db.from("aurelis_stories").select("id,title,summary,content,category,published_at,author_id,cover_url,chapters,content_rating,language,completion_status,tags").eq("id",id).eq("status","published").maybeSingle();
   if(result.error)throw result.error;if(!result.data){status("story-status","This story is not available.");return;}
-  var story=result.data,authorResult=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").eq("id",story.author_id).maybeSingle();
+  var story=result.data;
+  var readerShell=$("public-story-shell"),readerSize=Number(localStorage.getItem("aurelis:reader-size")||"1");
+  if(!Number.isFinite(readerSize))readerSize=1;
+  function applyReaderSize(){if(readerShell)readerShell.style.setProperty("--platform-reader-size",readerSize.toFixed(2)+"rem");}
+  applyReaderSize();
+  var down=$("reader-font-down"),up=$("reader-font-up"),night=$("reader-night-toggle");
+  if(down)down.onclick=function(){readerSize=Math.max(.9,Math.round((readerSize-.05)*100)/100);localStorage.setItem("aurelis:reader-size",String(readerSize));applyReaderSize();};
+  if(up)up.onclick=function(){readerSize=Math.min(1.5,Math.round((readerSize+.05)*100)/100);localStorage.setItem("aurelis:reader-size",String(readerSize));applyReaderSize();};
+  if(night){
+   var nightOn=localStorage.getItem("aurelis:reader-night")==="true";
+   document.body.classList.toggle("aurelis-reader-night",nightOn);night.setAttribute("aria-pressed",String(nightOn));night.textContent=nightOn?"Day reading":"Night reading";
+   night.onclick=function(){nightOn=!nightOn;document.body.classList.toggle("aurelis-reader-night",nightOn);localStorage.setItem("aurelis:reader-night",String(nightOn));night.setAttribute("aria-pressed",String(nightOn));night.textContent=nightOn?"Day reading":"Night reading";};
+  }
+  var authorResult=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").eq("id",story.author_id).maybeSingle();
   if(authorResult.error)throw authorResult.error;
   var author=authorResult.data;
   setText("public-story-title",story.title);setText("public-story-summary",story.summary);setText("public-story-category",(story.category||"STORY").toUpperCase()+" · "+(story.language||"English")+" · "+(story.content_rating||"Teen"));
