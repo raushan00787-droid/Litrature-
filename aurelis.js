@@ -89,6 +89,30 @@
       atmosphere.appendChild(streak);
     });
 
+
+    /* A small number of stars keep the sky from feeling like a static image. */
+    [
+      {x:"14%",y:"15%",size:"2px",duration:"3.8s",delay:"-1.2s"},
+      {x:"29%",y:"26%",size:"3px",duration:"4.5s",delay:"-3.1s"},
+      {x:"47%",y:"10%",size:"2px",duration:"3.2s",delay:"-2s"},
+      {x:"63%",y:"19%",size:"2px",duration:"5.1s",delay:"-4.2s"},
+      {x:"82%",y:"12%",size:"3px",duration:"4.2s",delay:"-1.8s"},
+      {x:"92%",y:"33%",size:"2px",duration:"3.6s",delay:"-2.7s"},
+      {x:"8%",y:"57%",size:"2px",duration:"4.7s",delay:"-3.6s"},
+      {x:"38%",y:"48%",size:"2px",duration:"3.9s",delay:"-1.5s"},
+      {x:"73%",y:"62%",size:"2px",duration:"5.3s",delay:"-4.6s"},
+      {x:"88%",y:"78%",size:"3px",duration:"4.1s",delay:"-2.4s"}
+    ].forEach(function (item) {
+      var star = document.createElement("span");
+      star.className = "aurelis-star";
+      star.style.setProperty("--x", item.x);
+      star.style.setProperty("--y", item.y);
+      star.style.setProperty("--size", item.size);
+      star.style.setProperty("--duration", item.duration);
+      star.style.setProperty("--delay", item.delay);
+      atmosphere.appendChild(star);
+    });
+
     body.insertBefore(atmosphere, body.firstChild);
   }
 
