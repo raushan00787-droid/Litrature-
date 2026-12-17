@@ -51,6 +51,44 @@
       atmosphere.appendChild(fleck);
     });
 
+
+    [
+      {x:"8%",size:"17px",drift:"90px",tilt:"-20deg",duration:"25s",delay:"-8s"},
+      {x:"19%",size:"12px",drift:"-55px",tilt:"35deg",duration:"29s",delay:"-17s"},
+      {x:"31%",size:"20px",drift:"75px",tilt:"-10deg",duration:"31s",delay:"-3s"},
+      {x:"43%",size:"13px",drift:"-65px",tilt:"45deg",duration:"27s",delay:"-20s"},
+      {x:"55%",size:"18px",drift:"85px",tilt:"15deg",duration:"33s",delay:"-12s"},
+      {x:"66%",size:"11px",drift:"-48px",tilt:"-35deg",duration:"26s",delay:"-5s"},
+      {x:"76%",size:"16px",drift:"65px",tilt:"24deg",duration:"30s",delay:"-23s"},
+      {x:"88%",size:"19px",drift:"-72px",tilt:"-18deg",duration:"34s",delay:"-14s"},
+      {x:"96%",size:"12px",drift:"-52px",tilt:"38deg",duration:"28s",delay:"-1s"},
+      {x:"25%",size:"14px",drift:"68px",tilt:"-28deg",duration:"32s",delay:"-26s"},
+      {x:"72%",size:"10px",drift:"-42px",tilt:"18deg",duration:"24s",delay:"-10s"}
+    ].forEach(function (item) {
+      var petal = document.createElement("span");
+      petal.className = "aurelis-petal";
+      petal.style.setProperty("--x", item.x);
+      petal.style.setProperty("--size", item.size);
+      petal.style.setProperty("--drift", item.drift);
+      petal.style.setProperty("--tilt", item.tilt);
+      petal.style.setProperty("--duration", item.duration);
+      petal.style.setProperty("--delay", item.delay);
+      atmosphere.appendChild(petal);
+    });
+
+    [
+      {x:"72%", y:"21%", duration:"26s", delay:"-9s"},
+      {x:"39%", y:"58%", duration:"34s", delay:"-25s"}
+    ].forEach(function (item) {
+      var streak = document.createElement("span");
+      streak.className = "aurelis-streak";
+      streak.style.setProperty("--x", item.x);
+      streak.style.setProperty("--y", item.y);
+      streak.style.setProperty("--duration", item.duration);
+      streak.style.setProperty("--delay", item.delay);
+      atmosphere.appendChild(streak);
+    });
+
     body.insertBefore(atmosphere, body.firstChild);
   }
 
