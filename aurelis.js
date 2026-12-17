@@ -469,8 +469,9 @@
       button.textContent = saved ? "Saved ✓" : "＋ Save";
       if (work) button.setAttribute("aria-label",(saved?"Remove ":"Save ")+work.title+(saved?" from":" to")+" My Shelf");
     });
-    var count = document.querySelector("[data-aurelis-shelf-count]");
-    if (count) count.textContent = String(aurelisShelf().length);
+    document.querySelectorAll("[data-aurelis-shelf-count]").forEach(function(count){
+      count.textContent = String(aurelisShelf().length);
+    });
   }
   function aurelisAttachSaveControls() {
     Array.prototype.slice.call(document.querySelectorAll("a[href]")).forEach(function(anchor){
