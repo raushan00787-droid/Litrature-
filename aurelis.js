@@ -136,7 +136,7 @@
       var accountLink = document.createElement("a");
       accountLink.className = "aurelis-account-link";
       accountLink.href = "account.html";
-      accountLink.textContent = aurelisHasQuietId() ? "Quiet ID" : "Sign in";
+      accountLink.textContent = aurelisHasQuietId() ? "Quiet ID" : (localStorage.getItem("aurelisAccessMode") === "guest" ? "Guest · Sign in" : "Sign in");
       links.appendChild(accountLink);
     }
 
