@@ -419,8 +419,8 @@
       var url = new URL(href, location.href);
       var file = url.pathname.split("/").pop();
       if (file==="the-closest-stranger.html") return aurelisWorkById("closest-stranger");
-      if (file==="poetry.html" && (!url.hash || url.hash==="#final-act-title")) return aurelisWorkById("final-act");
-      if (file==="ideas.html" && (!url.hash || url.hash==="#the-miracle-of-being-chosen")) return aurelisWorkById("miracle-chosen");
+      if (file==="poetry.html" && url.hash==="#final-act-title") return aurelisWorkById("final-act");
+      if (file==="ideas.html" && url.hash==="#the-miracle-of-being-chosen") return aurelisWorkById("miracle-chosen");
     } catch (error) {}
     return null;
   }
@@ -646,7 +646,7 @@
   });
   aurelisPanel.addEventListener("keydown",function(event){
     if(event.key!=="Tab")return;
-    var focusable=Array.prototype.slice.call(aurelisPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')).filter(function(el){return !el.hidden;});
+    var focusable=Array.prototype.slice.call(aurelisPanel.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')).filter(function(el){return !el.hidden && !el.closest("[hidden]");});
     if(!focusable.length)return;
     if(event.shiftKey && document.activeElement===focusable[0]){event.preventDefault();focusable[focusable.length-1].focus();}
     else if(!event.shiftKey && document.activeElement===focusable[focusable.length-1]){event.preventDefault();focusable[0].focus();}
