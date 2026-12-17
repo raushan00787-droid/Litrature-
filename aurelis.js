@@ -6,6 +6,54 @@
   var header = document.querySelector("header");
   var links = header ? header.querySelector(".links") : null;
 
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+  /* A restrained ambient layer: warm light, fine dust and drifting paper flecks. */
+  if (!reduceMotion && !document.querySelector(".aurelis-atmosphere")) {
+    var atmosphere = document.createElement("div");
+    atmosphere.className = "aurelis-atmosphere";
+    atmosphere.setAttribute("aria-hidden", "true");
+
+    [
+      {x:"11%", y:"19%", drift:"9px", duration:"17s", delay:"-4s"},
+      {x:"26%", y:"73%", drift:"-8px", duration:"21s", delay:"-12s"},
+      {x:"43%", y:"31%", drift:"7px", duration:"19s", delay:"-7s"},
+      {x:"61%", y:"83%", drift:"-10px", duration:"23s", delay:"-15s"},
+      {x:"78%", y:"24%", drift:"8px", duration:"18s", delay:"-9s"},
+      {x:"91%", y:"57%", drift:"-7px", duration:"22s", delay:"-2s"},
+      {x:"8%", y:"88%", drift:"6px", duration:"20s", delay:"-16s"},
+      {x:"69%", y:"48%", drift:"-6px", duration:"24s", delay:"-5s"}
+    ].forEach(function (item) {
+      var mote = document.createElement("span");
+      mote.className = "aurelis-mote";
+      mote.style.setProperty("--x", item.x);
+      mote.style.setProperty("--y", item.y);
+      mote.style.setProperty("--drift", item.drift);
+      mote.style.setProperty("--duration", item.duration);
+      mote.style.setProperty("--delay", item.delay);
+      atmosphere.appendChild(mote);
+    });
+
+    [
+      {x:"17%", y:"43%", drift:"12px", tilt:"-13deg", duration:"27s", delay:"-8s"},
+      {x:"52%", y:"14%", drift:"-10px", tilt:"8deg", duration:"31s", delay:"-19s"},
+      {x:"84%", y:"76%", drift:"9px", tilt:"-6deg", duration:"29s", delay:"-13s"},
+      {x:"36%", y:"91%", drift:"-8px", tilt:"14deg", duration:"33s", delay:"-2s"}
+    ].forEach(function (item) {
+      var fleck = document.createElement("span");
+      fleck.className = "aurelis-paper-fleck";
+      fleck.style.setProperty("--x", item.x);
+      fleck.style.setProperty("--y", item.y);
+      fleck.style.setProperty("--drift", item.drift);
+      fleck.style.setProperty("--tilt", item.tilt);
+      fleck.style.setProperty("--duration", item.duration);
+      fleck.style.setProperty("--delay", item.delay);
+      atmosphere.appendChild(fleck);
+    });
+
+    body.insertBefore(atmosphere, body.firstChild);
+  }
+
   if (main && !main.id) main.id = "main-content";
 
   if (!document.querySelector(".skip-link")) {
@@ -242,8 +290,8 @@
     applySize();
   }
 
-  var revealTargets = document.querySelectorAll(".hero-card, .room, .person, main .card, main .note, .closing-box");
-  if (window.IntersectionObserver && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  var revealTargets = document.querySelectorAll(".hero-grid > :first-child, .hero-card, .mini-note-inner, .heading-row, .work, .room, .person, main .card, main .note, .closing-box, .catalogue-heading, .catalogue-group .item");
+  if (window.IntersectionObserver && !reduceMotion) {
     document.documentElement.classList.add("aurelis-motion-ready");
     var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -255,7 +303,7 @@
     }, { threshold: 0.12 });
     Array.prototype.slice.call(revealTargets).forEach(function (element, index) {
       element.classList.add("aurelis-reveal");
-      element.style.transitionDelay = (index % 3) * 65 + "ms";
+      element.style.transitionDelay = (index % 4) * 55 + "ms";
       observer.observe(element);
     });
   }
