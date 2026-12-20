@@ -2327,3 +2327,9 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 .platform-partner-link:hover{gap:15px;color:#fffaf2}
 @media(max-width:1050px){.platform-search{grid-template-columns:minmax(200px,1fr) repeat(2,minmax(130px,.7fr))}.platform-search input{grid-column:1/-1}.platform-clear-button{min-width:115px}}
 @media(max-width:620px){.platform-search{grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.platform-search input{grid-column:1/-1}.platform-search select{width:100%;font-size:.7rem}.platform-clear-button{grid-column:1/-1;width:100%}.platform-partner-card{gap:14px;padding:17px}.platform-partner-mark{flex-basis:45px;width:45px;height:58px;font-size:25px}.platform-partner-kicker{font-size:.48rem;letter-spacing:.1em}}
+
+/* AURELIS READER COMFORT: listen and reading-time metadata */
+.platform-reading-stats{margin:9px 0 18px;color:var(--aurelis-muted);font:700 .59rem/1.6 var(--aurelis-sans);letter-spacing:.07em;text-transform:uppercase}
+.platform-reader-tools button[aria-pressed="true"]{border-color:var(--aurelis-blue-deep);background:var(--aurelis-blue-deep);color:#fffaf2}
+.platform-reader-tools button:disabled{opacity:.55;cursor:not-allowed}
+@media(prefers-reduced-motion:reduce){.platform-partner-link,.wp-quiet-promo-link{transition:none}}
