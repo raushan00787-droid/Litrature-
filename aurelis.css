@@ -2310,3 +2310,20 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
   .wp-quiet-promo-copy h3{font-size:25px}
   .wp-quiet-promo-kicker{font-size:8px;letter-spacing:.13em}
 }
+
+/* AURELIS DISCOVERY: partner feature + globally useful search controls */
+.platform-search{display:grid;grid-template-columns:minmax(220px,1.6fr) repeat(3,minmax(132px,.75fr)) auto;align-items:stretch;gap:9px;max-width:none;margin:28px 0 17px}
+.platform-search input,.platform-search select{min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--aurelis-line);border-radius:2px;background:#fffaf2;color:var(--aurelis-ink);font:500 .78rem var(--aurelis-sans)}
+.platform-search input:focus-visible,.platform-search select:focus-visible,.platform-clear-button:focus-visible{outline:2px solid var(--aurelis-gold);outline-offset:2px}
+.platform-clear-button{min-height:46px;padding:10px 13px;border:1px solid var(--aurelis-line);background:transparent;color:var(--aurelis-blue-deep);font:800 .58rem var(--aurelis-sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.platform-clear-button:hover{background:rgba(32,47,67,.06)}
+.platform-partner-card{grid-column:1/-1;display:flex;align-items:flex-start;gap:20px;min-width:0;padding:clamp(20px,3vw,28px);border:1px solid rgba(189,200,199,.24);border-radius:3px;background:radial-gradient(ellipse at 100% 0%,rgba(100,124,133,.16),transparent 58%),linear-gradient(145deg,#203447,#121c28);box-shadow:0 14px 35px rgba(20,32,45,.1)}
+.platform-partner-mark{display:grid;flex:0 0 58px;place-items:center;width:58px;height:72px;border:1px solid rgba(214,222,217,.25);border-radius:3px 12px 3px 3px;color:#e0d5bc;font:400 31px var(--aurelis-serif);background:linear-gradient(145deg,rgba(130,151,143,.13),rgba(18,22,27,.1))}
+.platform-partner-copy{flex:1;min-width:0}
+.platform-partner-kicker{margin:0 0 7px;color:#b7c7c1;font:800 .54rem/1.7 var(--aurelis-sans);letter-spacing:.14em}
+.platform-partner-copy h2{margin:0 0 8px;color:#fffaf2;font:500 clamp(1.55rem,3vw,2rem)/1.15 var(--aurelis-serif);letter-spacing:-.035em}
+.platform-partner-copy>p:not(.platform-partner-kicker){max-width:650px;margin:0 0 17px;color:rgba(255,250,242,.76);font-size:.84rem;line-height:1.8}
+.platform-partner-link{display:inline-flex;align-items:center;gap:10px;padding-bottom:5px;border-bottom:1px solid rgba(234,211,179,.55);color:#ead3b3;font:800 .61rem var(--aurelis-sans);letter-spacing:.08em;text-transform:uppercase;text-decoration:none}
+.platform-partner-link:hover{gap:15px;color:#fffaf2}
+@media(max-width:1050px){.platform-search{grid-template-columns:minmax(200px,1fr) repeat(2,minmax(130px,.7fr))}.platform-search input{grid-column:1/-1}.platform-clear-button{min-width:115px}}
+@media(max-width:620px){.platform-search{grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}.platform-search input{grid-column:1/-1}.platform-search select{width:100%;font-size:.7rem}.platform-clear-button{grid-column:1/-1;width:100%}.platform-partner-card{gap:14px;padding:17px}.platform-partner-mark{flex-basis:45px;width:45px;height:58px;font-size:25px}.platform-partner-kicker{font-size:.48rem;letter-spacing:.1em}}
