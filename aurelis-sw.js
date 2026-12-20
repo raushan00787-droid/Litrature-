@@ -1,6 +1,6 @@
 /* AURELIS offline shell. Version bump when core assets change. */
 "use strict";
-var CACHE_NAME = "aurelis-shell-v22";
+var CACHE_NAME = "aurelis-shell-v23";
 var APP_FILES = [
   "./",
   "./index.html",
@@ -32,7 +32,9 @@ var APP_FILES = [
   "./manifest.webmanifest",
   "./robots.txt",
   "./sitemap.xml",
-  "./guidelines.html"
+  "./guidelines.html",
+  "./privacy.html",
+  "./terms.html"
 ];
 self.addEventListener("install",function(event){
   event.waitUntil(

@@ -2333,3 +2333,28 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
 .platform-reader-tools button[aria-pressed="true"]{border-color:var(--aurelis-blue-deep);background:var(--aurelis-blue-deep);color:#fffaf2}
 .platform-reader-tools button:disabled{opacity:.55;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){.platform-partner-link,.wp-quiet-promo-link{transition:none}}
+
+
+/* AURELIS RELEASE 23 · DISCOVERY PAGINATION + READER TOOLKIT */
+.platform-load-more{display:block;min-width:180px;margin:26px auto 8px}
+.platform-load-more[hidden]{display:none}
+.platform-reader-tools{flex-wrap:wrap}
+.platform-reader-tools button[aria-pressed="true"]{border-color:var(--aurelis-blue-deep);background:var(--aurelis-blue-deep);color:#fffaf2}
+.platform-reader-tools button:disabled{opacity:.55;cursor:not-allowed}
+.platform-story-reader.platform-reader-wide .platform-story-content{max-width:980px;margin-left:auto;margin-right:auto}
+.platform-story-reader.platform-reader-spacious .platform-story-content p{line-height:2.15;letter-spacing:.012em}
+.platform-reader-actions{display:flex;flex-wrap:wrap;gap:8px}
+.platform-reader-actions button{min-height:38px}
+@media(max-width:620px){
+ .platform-reader-actions button{flex:1 1 calc(50% - 8px);justify-content:center}
+ .platform-reader-tools{gap:6px}
+ .platform-reader-tools button{min-height:38px}
+}
+@media print{
+ body *{visibility:hidden!important}
+ #public-story-shell,#public-story-shell *{visibility:visible!important}
+ #public-story-shell{position:absolute!important;inset:0 auto auto 0!important;width:100%!important;max-width:none!important;border:0!important;box-shadow:none!important;background:#fff!important;color:#111!important}
+ #public-story-shell .platform-reader-actions,#public-story-shell .platform-reader-tools,#public-story-shell .platform-chapter-toolbar,#public-story-shell .platform-chapter-nav,#public-story-shell .platform-reading-progress,#public-story-shell .platform-report{display:none!important}
+ #public-story-shell .platform-story-content{max-width:720px!important;margin:26px auto!important}
+ #public-story-shell h1,#public-story-shell p{color:#111!important}
+}

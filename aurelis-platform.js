@@ -65,77 +65,54 @@ var STATIC_STORIES = [
  {id:"miracle-chosen",title:"The Miracle of Being Chosen",summary:"A philosophical reflection on connection, choice and meaning.",category:"Ideas",username:"Raushan Raj",href:"ideas.html#the-miracle-of-being-chosen",language:"English",tags:["ideas","philosophy","reflection","essay"],completion_status:"Completed"}
 ];
 function normaliseSearch(value){
- return String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g," ").trim();
+ return String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g," ").trim();
 }
-async function fetchPublished(query,limit,category,sort,language){
- var localQuery=normaliseSearch(query);
+async function fetchPublished(query,limit,category,sort,language,offset){
+ var pageSize=Math.max(1,Math.min(48,Number(limit)||24)),start=Math.max(0,Number(offset)||0),localQuery=normaliseSearch(query);
  if(!db){
   var local=STATIC_STORIES.filter(function(story){
    var categoryMatch=!category||story.category.toLowerCase()===category.toLowerCase();
    var languageMatch=!language||String(story.language||"").toLowerCase()===language.toLowerCase();
    var haystack=[story.title,story.summary,story.category,story.username,story.language].concat(story.tags||[]).join(" ").toLocaleLowerCase();
-   var queryMatch=!localQuery||localQuery.split(" ").every(function(term){return haystack.indexOf(term)!==-1;});
-   return categoryMatch&&languageMatch&&queryMatch;
+   return categoryMatch&&languageMatch&&(!localQuery||localQuery.split(" ").every(function(term){return haystack.indexOf(term)!==-1;}));
   });
-  if(sort==="title")local.sort(function(a,b){return a.title.localeCompare(b.title);});
+  if(sort==="title")local.sort(function(x,y){return x.title.localeCompare(y.title);});
   else if(sort==="oldest")local.reverse();
-  return local.slice(0,limit||24);
+  var localPage=local.slice(start,start+pageSize+1),localHasMore=localPage.length>pageSize;
+  localPage=localPage.slice(0,pageSize);localPage.hasMore=localHasMore;return localPage;
  }
- var q=String(query||"").normalize("NFKC").replace(/[%,()\\\\]/g," ").replace(/\\s+/g," ").trim().slice(0,80);
- var terms=q.split(" ").filter(Boolean).slice(0,6);
- var ascending=sort==="oldest";
+ var q=String(query||"").normalize("NFKC").split(String.fromCharCode(92)).join(" ").replace(/[%,()]/g," ")
+  .replace(new RegExp("[^\\p{L}\\p{N}\\p{M}\\s-]","gu")," ").replace(new RegExp("\\s+","g")," ").trim().slice(0,80);
+ var terms=q.split(" ").filter(Boolean).slice(0,6),ascending=sort==="oldest",windowSize=Math.min(1000,start+pageSize+1);
  var base=function(){
-  var request=db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id,cover_url,tags,language,completion_status")
-   .eq("status","published");
-  if(category)request=request.eq("category",category);
-  if(language)request=request.eq("language",language);
-  if(sort==="title")request=request.order("title",{ascending:true});
-  else request=request.order("published_at",{ascending:ascending});
-  return request.limit(limit||24);
+  var request=db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id,cover_url,tags,language,completion_status").eq("status","published");
+  if(category)request=request.eq("category",category);if(language)request=request.eq("language",language);
+  if(sort==="title")request=request.order("title",{ascending:true});else request=request.order("published_at",{ascending:ascending});
+  return request.limit(windowSize);
  };
  var stories=[];
  if(terms.length){
-  var storyFilters=[];
-  terms.forEach(function(term){
-   storyFilters.push("title.ilike.%"+term+"%");
-   storyFilters.push("summary.ilike.%"+term+"%");
-   storyFilters.push("category.ilike.%"+term+"%");
-   storyFilters.push("language.ilike.%"+term+"%");
+  var storyFilters=[];terms.forEach(function(term){
+   storyFilters.push("title.ilike.%"+term+"%","summary.ilike.%"+term+"%","category.ilike.%"+term+"%","language.ilike.%"+term+"%","tags.ov.{"+term+"}");
   });
-  var direct=await base().or(storyFilters.join(","));
-  if(direct.error)throw direct.error;
-  stories=direct.data||[];
-  var tagged=await base().overlaps("tags",terms);
-  if(tagged.error)throw tagged.error;
-  var seen={};stories.forEach(function(story){seen[story.id]=true;});
-  (tagged.data||[]).forEach(function(story){if(!seen[story.id]){stories.push(story);seen[story.id]=true;}});
-  var profileFilters=[];
-  terms.forEach(function(term){
-   profileFilters.push("username.ilike.%"+term+"%");
-   profileFilters.push("display_name.ilike.%"+term+"%");
-  });
-  var people=await db.from("aurelis_profiles").select("id").or(profileFilters.join(",")).limit(25);
-  if(people.error)throw people.error;
+  var direct=await base().or(storyFilters.join(","));if(direct.error)throw direct.error;
+  stories=direct.data||[];var seen={};stories.forEach(function(story){seen[story.id]=true;});
+  var profileFilters=[];terms.forEach(function(term){profileFilters.push("username.ilike.%"+term+"%","display_name.ilike.%"+term+"%");});
+  var people=await db.from("aurelis_profiles").select("id").or(profileFilters.join(",")).limit(50);if(people.error)throw people.error;
   var personIds=(people.data||[]).map(function(profile){return profile.id;});
   if(personIds.length){
-   var byAuthor=await base().in("author_id",personIds);
-   if(byAuthor.error)throw byAuthor.error;
-   stories.forEach(function(story){seen[story.id]=true;});
+   var byAuthor=await base().in("author_id",personIds);if(byAuthor.error)throw byAuthor.error;
    (byAuthor.data||[]).forEach(function(story){if(!seen[story.id]){stories.push(story);seen[story.id]=true;}});
   }
-  if(sort==="title")stories.sort(function(a,b){return a.title.localeCompare(b.title);});
-  else stories.sort(function(a,b){return (new Date(a.published_at||0)-new Date(b.published_at||0))*(ascending?1:-1);});
-  stories=stories.slice(0,limit||24);
- }else{
-  var all=await base();if(all.error)throw all.error;stories=all.data||[];
- }
- if(!stories.length)return stories;
+  if(sort==="title")stories.sort(function(x,y){return (x.title||"").localeCompare(y.title||"");});
+  else stories.sort(function(x,y){return (new Date(x.published_at||0)-new Date(y.published_at||0))*(ascending?1:-1);});
+ }else{var all=await base();if(all.error)throw all.error;stories=all.data||[];}
+ if(!stories.length){stories.hasMore=false;return stories;}
  var ids=Array.from(new Set(stories.map(function(story){return story.author_id;})));
- var profiles=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").in("id",ids);
- if(profiles.error)throw profiles.error;
+ var profiles=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").in("id",ids);if(profiles.error)throw profiles.error;
  var byId={};(profiles.data||[]).forEach(function(profile){byId[profile.id]=profile;});
  stories.forEach(function(story){story.aurelis_profiles=byId[story.author_id]||null;});
- return stories;
+ var pageRows=stories.slice(start,start+pageSize+1),hasMore=pageRows.length>pageSize,page=pageRows.slice(0,pageSize);page.hasMore=hasMore;return page;
 }
 function partnerCard(){
  var card=make("article","platform-partner-card");
@@ -170,80 +147,57 @@ async function loadHome(){
  }catch(e){if(host)messageBox(host,"Community stories could not load right now.");console.error(e);}
 }
 async function loadDiscover(){
- var input=$("discover-search"),host=$("discover-results"),count=$("discover-count");
- if(!input||!host)return;
- var genre=$("discover-genre"),sort=$("discover-sort"),language=$("discover-language"),clear=$("discover-clear"),timer=0,requestNumber=0;
- var params=new URLSearchParams(location.search);
- var initialGenre=params.get("genre")||"";
- var initialLanguage=params.get("language")||"";
- var initialSort=params.get("sort")||"newest";
+ var input=$("discover-search"),host=$("discover-results"),count=$("discover-count");if(!input||!host)return;
+ var genre=$("discover-genre"),sort=$("discover-sort"),language=$("discover-language"),clear=$("discover-clear"),loadMore=$("discover-load-more"),timer=0,requestNumber=0;
+ var pageSize=24,pageOffset=0,isLoading=false,params=new URLSearchParams(location.search);
+ var initialGenre=params.get("genre")||"",initialLanguage=params.get("language")||"",initialSort=params.get("sort")||"newest";
  input.value=params.get("q")||"";
- if(genre&&Array.prototype.some.call(genre.options,function(option){return option.value===initialGenre;}))genre.value=initialGenre;
- if(language&&Array.prototype.some.call(language.options,function(option){return option.value===initialLanguage;}))language.value=initialLanguage;
- if(sort&&Array.prototype.some.call(sort.options,function(option){return option.value===initialSort;}))sort.value=initialSort;
+ if(genre&&Array.prototype.some.call(genre.options,function(o){return o.value===initialGenre;}))genre.value=initialGenre;
+ if(language&&Array.prototype.some.call(language.options,function(o){return o.value===initialLanguage;}))language.value=initialLanguage;
+ if(sort&&Array.prototype.some.call(sort.options,function(o){return o.value===initialSort;}))sort.value=initialSort;
  function updateUrl(q,category,lang,order){
-  var next=new URLSearchParams();
-  if(q)next.set("q",q);
-  if(category)next.set("genre",category);
-  if(lang)next.set("language",lang);
-  if(order&&order!=="newest")next.set("sort",order);
-  var search=next.toString();
-  history.replaceState(null,"",location.pathname+(search?"?"+search:""));
+  var next=new URLSearchParams();if(q)next.set("q",q);if(category)next.set("genre",category);if(lang)next.set("language",lang);if(order&&order!=="newest")next.set("sort",order);
+  var search=next.toString();history.replaceState(null,"",location.pathname+(search?"?"+search:""));
  }
- async function run(){
-  var thisRequest=++requestNumber;
-  var q=input.value.trim(),category=genre?genre.value:"",order=sort?sort.value:"newest",lang=language?language.value:"";
-  updateUrl(q,category,lang,order);
-  messageBox(host,"Finding stories…");
+ async function run(reset){
+  reset=reset!==false;if(isLoading&&!reset)return;
+  var requestId=++requestNumber,q=input.value.trim(),category=genre?genre.value:"",order=sort?sort.value:"newest",lang=language?language.value:"";
+  if(reset){pageOffset=0;host.replaceChildren();updateUrl(q,category,lang,order);}
+  isLoading=true;if(loadMore){loadMore.disabled=true;loadMore.textContent="Loading…";}if(reset)messageBox(host,"Finding stories…");
   try{
-   var stories=await fetchPublished(q,60,category,order,lang);
-   if(thisRequest!==requestNumber)return;
-   host.replaceChildren();
-   if(count)count.textContent=stories.length+" "+(stories.length===1?"story":"stories")+" · 1 featured partner";
-   var promo=partnerCard();
-   var partnerSearch=/quiet|scribe|journal|thought|silence/i.test(q);
-   if(partnerSearch)host.appendChild(promo);
-   if(!stories.length){
-    host.appendChild(make("p","platform-empty",q||category||lang?"No stories matched these filters. Try another search or clear the filters.":"The community shelf is waiting for its first story."));
-   }else stories.forEach(function(story){host.appendChild(storyCard(story,false));});
-   if(!partnerSearch)host.appendChild(promo);
-   status("discover-status","","");
+   var stories=await fetchPublished(q,pageSize,category,order,lang,pageOffset);if(requestId!==requestNumber)return;
+   var partnerSearch=/quiet|scribe|journal|thought|silence/i.test(q),oldPromo=host.querySelector(".platform-partner-card");if(oldPromo)oldPromo.remove();
+   if(reset)host.replaceChildren();
+   if(partnerSearch){var promoted=partnerCard();if(host.firstChild)host.insertBefore(promoted,host.firstChild);else host.appendChild(promoted);}
+   if(!stories.length&&reset)host.appendChild(make("p","platform-empty",q||category||lang?"No stories matched these filters. Try another search or clear the filters.":"The community shelf is waiting for its first story."));
+   else stories.forEach(function(story){host.appendChild(storyCard(story,false));});
+   pageOffset+=stories.length;if(!partnerSearch)host.appendChild(partnerCard());
+   if(count)count.textContent=pageOffset+" "+(pageOffset===1?"story":"stories")+" shown · 1 featured partner";
+   if(loadMore){loadMore.hidden=!stories.hasMore;loadMore.disabled=false;loadMore.textContent="Load more stories";}
+   status("discover-status","","");isLoading=false;
   }catch(error){
-   if(thisRequest!==requestNumber)return;
-   host.replaceChildren();
+   if(requestId!==requestNumber)return;if(reset)host.replaceChildren();
    host.appendChild(make("p","platform-empty","Community search is temporarily unavailable. The featured partner is still here."));
-   host.appendChild(partnerCard());
+   if(!host.querySelector(".platform-partner-card"))host.appendChild(partnerCard());
    if(count)count.textContent="Search temporarily unavailable · 1 featured partner";
-   status("discover-status","Search is temporarily unavailable. Please try again later.","error");
-   console.error("AURELIS discovery search:",error);
+   if(loadMore){loadMore.hidden=true;loadMore.disabled=false;loadMore.textContent="Load more stories";}
+   status("discover-status","Search is temporarily unavailable. Please try again later.","error");console.error("AURELIS discovery search:",error);isLoading=false;
   }
  }
- function refresh(){clearTimeout(timer);timer=setTimeout(run,180);}
- input.addEventListener("input",refresh);
- if(genre)genre.addEventListener("change",run);
- if(language)language.addEventListener("change",run);
- if(sort)sort.addEventListener("change",run);
- document.querySelectorAll("[data-genre]").forEach(function(button){
-  button.addEventListener("click",function(){
-   var value=button.getAttribute("data-genre")||"";
-   if(genre)genre.value=value;
-   document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item===button);});
-   run();
-  });
- });
- if(clear)clear.addEventListener("click",function(){
-  input.value="";if(genre)genre.value="";if(language)language.value="";if(sort)sort.value="newest";
-  document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item.getAttribute("data-genre")==="");});
-  run();input.focus();
- });
- document.addEventListener("keydown",function(event){
-  if(event.key==="/"&&!/input|textarea|select/i.test(document.activeElement&&document.activeElement.tagName||"")){
-   event.preventDefault();input.focus();
-  }
- });
- document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item.getAttribute("data-genre")===(genre?genre.value:""));});
- run();
+ function refresh(){clearTimeout(timer);timer=setTimeout(function(){run(true);},180);}
+ input.addEventListener("input",refresh);if(genre)genre.addEventListener("change",function(){run(true);});
+ if(language)language.addEventListener("change",function(){run(true);});if(sort)sort.addEventListener("change",function(){run(true);});
+ if(loadMore)loadMore.addEventListener("click",function(){if(!isLoading)run(false);});
+ document.querySelectorAll("[data-genre]").forEach(function(button){button.addEventListener("click",function(){
+  var value=button.getAttribute("data-genre")||"";if(genre)genre.value=value;
+  document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item===button);});run(true);
+ });});
+ if(clear)clear.addEventListener("click",function(){input.value="";if(genre)genre.value="";if(language)language.value="";if(sort)sort.value="newest";
+  document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item.getAttribute("data-genre")==="");});run(true);input.focus();});
+ document.addEventListener("keydown",function(event){if(event.key==="/"&&!/input|textarea|select/i.test(document.activeElement&&document.activeElement.tagName||"")){event.preventDefault();input.focus();}});
+ document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item.getAttribute("data-genre")===(genre?genre.value:""));});run(true);
 }
+
 function getLocalGoogleProfile(){
  try{
   if(localStorage.getItem("quietScribeMode")!=="google")return null;
@@ -876,6 +830,16 @@ async function loadReader(){
   if(result.error)throw result.error;if(!result.data){status("story-status","This story is not available.");return;}
   var story=result.data;
   var readerShell=$("public-story-shell"),readerSize=Number(localStorage.getItem("aurelis:reader-size")||"1");
+  var widthButton=$("reader-width-toggle"),spacingButton=$("reader-spacing-toggle");
+  var readerWide=localStorage.getItem("aurelis:reader-wide")==="true",readerSpacious=localStorage.getItem("aurelis:reader-spacious")==="true";
+  function applyReaderComfort(){
+   if(readerShell){readerShell.classList.toggle("platform-reader-wide",readerWide);readerShell.classList.toggle("platform-reader-spacious",readerSpacious);}
+   if(widthButton){widthButton.setAttribute("aria-pressed",String(readerWide));widthButton.textContent=readerWide?"Comfort width":"Wide text";}
+   if(spacingButton){spacingButton.setAttribute("aria-pressed",String(readerSpacious));spacingButton.textContent=readerSpacious?"Standard spacing":"More spacing";}
+  }
+  if(widthButton)widthButton.onclick=function(){readerWide=!readerWide;localStorage.setItem("aurelis:reader-wide",String(readerWide));applyReaderComfort();};
+  if(spacingButton)spacingButton.onclick=function(){readerSpacious=!readerSpacious;localStorage.setItem("aurelis:reader-spacious",String(readerSpacious));applyReaderComfort();};
+  applyReaderComfort();
   if(!Number.isFinite(readerSize))readerSize=1;
   function applyReaderSize(){if(readerShell)readerShell.style.setProperty("--platform-reader-size",readerSize.toFixed(2)+"rem");}
   applyReaderSize();
@@ -895,7 +859,7 @@ async function loadReader(){
   document.title=story.title+" | AURELIS";
   var cover=$("public-story-cover");if(cover){if(story.cover_url){cover.src=story.cover_url;cover.alt=story.title+" cover";cover.hidden=false;}else cover.hidden=true;}
   var chapters=Array.isArray(story.chapters)&&story.chapters.length?story.chapters:[{title:"Chapter 1",content:story.content||""}];
-  var totalWords=chapters.reduce(function(total,chapter){return total+((String(chapter.content||"").trim().match(/\\S+/g)||[]).length);},0);
+  var totalWords=chapters.reduce(function(total,chapter){var content=String(chapter.content||"").trim();return total+(content?content.split(new RegExp("\\s+","g")).filter(Boolean).length:0);},0);
   var readingMinutes=Math.max(1,Math.ceil(totalWords/220));
   setText("reader-reading-stats",totalWords.toLocaleString()+" words · about "+readingMinutes+" min · "+chapters.length+" "+(chapters.length===1?"chapter":"chapters"));
   var user=await getUser().catch(function(){return null;});
@@ -939,9 +903,9 @@ async function loadReader(){
    }else{
     listenButton.onclick=function(){
      if(speechActive){resetNarration();return;}
-     var chapterText=String(chapters[currentIndex].content||"").replace(/\\s+/g," ").trim();
+     var chapterText=String(chapters[currentIndex].content||"").replace(new RegExp("\\s+","g")," ").trim();
      if(!chapterText){status("report-status","This chapter has no text to read aloud.","info");return;}
-     speechChunks=chapterText.match(/[\\s\\S]{1,2200}(?:\\s|$)/g)||[chapterText];
+     speechChunks=[];var remaining=chapterText;while(remaining.length>1800){var cut=remaining.lastIndexOf(" ",1800);if(cut<900)cut=1800;speechChunks.push(remaining.slice(0,cut).trim());remaining=remaining.slice(cut).trim();}if(remaining)speechChunks.push(remaining);
      speechChunkIndex=0;speechActive=true;
      listenButton.textContent="■ Stop listening";listenButton.setAttribute("aria-pressed","true");
      speakNextChunk();
@@ -952,6 +916,7 @@ async function loadReader(){
   function renderChapter(index){
    if(speechActive)resetNarration();
    currentIndex=Math.max(0,Math.min(chapters.length-1,index));
+   var chapterUrl=new URL(location.href);chapterUrl.searchParams.set("chapter",String(currentIndex));history.replaceState(null,"",chapterUrl.toString());
    select.value=String(currentIndex);
    var chapter=chapters[currentIndex];
    setText("reader-chapter-count","Chapter "+(currentIndex+1)+" of "+chapters.length);
@@ -965,6 +930,35 @@ async function loadReader(){
   prev.onclick=function(){renderChapter(currentIndex-1);window.scrollTo({top:0,behavior:"smooth"});};
   next.onclick=function(){renderChapter(currentIndex+1);window.scrollTo({top:0,behavior:"smooth"});};
   renderChapter(currentIndex);
+  function currentChapterText(){return String(chapters[currentIndex].content||"");}
+  async function copyText(value){
+   if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(value);return;}
+   var field=document.createElement("textarea");field.value=value;field.setAttribute("readonly","");
+   field.style.position="fixed";field.style.opacity="0";document.body.appendChild(field);field.select();
+   var copied=document.execCommand("copy");field.remove();if(!copied)throw new Error("Clipboard access is unavailable.");
+  }
+  var shareButton=$("reader-share-story"),copyChapterButton=$("reader-copy-chapter"),downloadChapterButton=$("reader-download-chapter"),printChapterButton=$("reader-print-chapter");
+  if(shareButton)shareButton.onclick=async function(){
+   try{if(navigator.share)await navigator.share({title:story.title,text:"Read "+story.title+" on AURELIS.",url:location.href});
+    else{await copyText(location.href);status("report-status","Story link copied. Share it with your readers.","success");}}
+   catch(error){if(error&&error.name!=="AbortError")status("report-status","Could not share this story from this browser.","warning");}
+  };
+  if(copyChapterButton)copyChapterButton.onclick=async function(){
+   try{await copyText(story.title+"\n"+(chapters[currentIndex].title||"Chapter "+(currentIndex+1))+"\n\n"+currentChapterText());status("report-status","Chapter text copied to your clipboard.","success");}
+   catch(error){status("report-status","Could not copy this chapter. Check clipboard permissions.","warning");}
+  };
+  if(downloadChapterButton)downloadChapterButton.onclick=function(){
+   var safeTitle=String(story.title||"aurelis-story").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"aurelis-story";
+   var safeChapter=String(chapters[currentIndex].title||"chapter-"+(currentIndex+1)).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"chapter";
+   var blob=new Blob([story.title+"\n"+(chapters[currentIndex].title||"Chapter "+(currentIndex+1))+"\n\n"+currentChapterText()],{type:"text/plain;charset=utf-8"});
+   var objectUrl=URL.createObjectURL(blob),link=document.createElement("a");link.href=objectUrl;link.download=safeTitle+"-"+safeChapter+".txt";
+   document.body.appendChild(link);link.click();link.remove();window.setTimeout(function(){URL.revokeObjectURL(objectUrl);},1000);
+   status("report-status","A text copy of this chapter has been prepared for download.","success");
+  };
+  if(printChapterButton)printChapterButton.onclick=function(){window.print();};
+  var canonical=document.querySelector('link[rel="canonical"]');if(canonical)canonical.href=location.href;
+  var ogTitle=document.querySelector('meta[property="og:title"]');if(ogTitle)ogTitle.content=story.title+" | AURELIS";
+  var ogDescription=document.querySelector('meta[property="og:description"]');if(ogDescription)ogDescription.content=String(story.summary||"Read this story on AURELIS.").slice(0,200);
   window.addEventListener("scroll",function(){
    clearTimeout(saveTimer);
    saveTimer=window.setTimeout(function(){

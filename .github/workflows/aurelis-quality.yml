@@ -1,0 +1,28 @@
+name: AURELIS quality gate
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  static-quality:
+    name: Static integrity and security checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate JavaScript syntax
+        run: |
+          node --check aurelis.js
+          node --check aurelis-platform.js
+          node --check aurelis-auth.js
+          node --check aurelis-studio.js
+          node --check aurelis-sw.js
+      - name: Validate site assets and local links
+        run: node scripts/aurelis-smoke-check.mjs
