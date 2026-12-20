@@ -895,6 +895,9 @@ async function loadReader(){
   document.title=story.title+" | AURELIS";
   var cover=$("public-story-cover");if(cover){if(story.cover_url){cover.src=story.cover_url;cover.alt=story.title+" cover";cover.hidden=false;}else cover.hidden=true;}
   var chapters=Array.isArray(story.chapters)&&story.chapters.length?story.chapters:[{title:"Chapter 1",content:story.content||""}];
+  var totalWords=chapters.reduce(function(total,chapter){return total+((String(chapter.content||"").trim().match(/\\S+/g)||[]).length);},0);
+  var readingMinutes=Math.max(1,Math.ceil(totalWords/220));
+  setText("reader-reading-stats",totalWords.toLocaleString()+" words · about "+readingMinutes+" min · "+chapters.length+" "+(chapters.length===1?"chapter":"chapters"));
   var user=await getUser().catch(function(){return null;});
   var currentIndex=Math.max(0,Math.min(chapters.length-1,Number(new URLSearchParams(location.search).get("chapter"))||0));
   if(user){
@@ -915,7 +918,39 @@ async function loadReader(){
    var saved=await db.from("aurelis_reading_progress").upsert(payload,{onConflict:"user_id,story_id"});
    if(saved.error)console.warn("AURELIS reading progress was not saved:",saved.error.message);
   }
+  var listenButton=$("reader-listen-toggle"),speechActive=false,speechChunks=[],speechChunkIndex=0;
+  function resetNarration(){
+   if("speechSynthesis" in window)window.speechSynthesis.cancel();
+   speechActive=false;speechChunks=[];speechChunkIndex=0;
+   if(listenButton){listenButton.textContent="▶ Listen to chapter";listenButton.setAttribute("aria-pressed","false");}
+  }
+  function speakNextChunk(){
+   if(!speechActive||speechChunkIndex>=speechChunks.length){resetNarration();return;}
+   var utterance=new SpeechSynthesisUtterance(speechChunks[speechChunkIndex++]);
+   var voiceLanguages={"English":"en-US","Hindi":"hi-IN","Hinglish":"hi-IN","Bengali":"bn-IN","Spanish":"es-ES","French":"fr-FR","Arabic":"ar-SA","Portuguese":"pt-PT","Japanese":"ja-JP"};
+   utterance.lang=voiceLanguages[story.language]||navigator.language||"en-US";
+   utterance.onend=speakNextChunk;
+   utterance.onerror=function(){resetNarration();status("report-status","Audio reading is unavailable in this browser or for this voice.","warning");};
+   window.speechSynthesis.speak(utterance);
+  }
+  if(listenButton){
+   if(!("speechSynthesis" in window)||typeof SpeechSynthesisUtterance==="undefined"){
+    listenButton.disabled=true;listenButton.textContent="Audio reading unavailable";
+   }else{
+    listenButton.onclick=function(){
+     if(speechActive){resetNarration();return;}
+     var chapterText=String(chapters[currentIndex].content||"").replace(/\\s+/g," ").trim();
+     if(!chapterText){status("report-status","This chapter has no text to read aloud.","info");return;}
+     speechChunks=chapterText.match(/[\\s\\S]{1,2200}(?:\\s|$)/g)||[chapterText];
+     speechChunkIndex=0;speechActive=true;
+     listenButton.textContent="■ Stop listening";listenButton.setAttribute("aria-pressed","true");
+     speakNextChunk();
+    };
+   }
+  }
+  window.addEventListener("pagehide",resetNarration);
   function renderChapter(index){
+   if(speechActive)resetNarration();
    currentIndex=Math.max(0,Math.min(chapters.length-1,index));
    select.value=String(currentIndex);
    var chapter=chapters[currentIndex];
