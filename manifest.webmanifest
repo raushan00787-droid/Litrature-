@@ -5,8 +5,8 @@
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#202f57",
-  "theme_color": "#202f57",
+  "background_color": "#172a3c",
+  "theme_color": "#172a3c",
   "orientation": "any",
   "icons": [
     {
@@ -15,5 +15,11 @@
       "type": "image/svg+xml",
       "purpose": "any"
     }
-  ]
+  ],
+  "categories": [
+    "books",
+    "education",
+    "entertainment"
+  ],
+  "prefer_related_applications": false
 }
