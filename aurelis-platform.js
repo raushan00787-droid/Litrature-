@@ -59,42 +59,69 @@ function splitStoryContent(host,content){
   host.appendChild(make("p","",part.trim()));
  });
 }
-async function fetchPublished(query,limit,category,sort){
+var STATIC_STORIES = [
+ {id:"closest-stranger",title:"The Closest Stranger",summary:"A long-form work of fiction from the original AURELIS shelves.",category:"Fiction",username:"Anushka",href:"the-closest-stranger.html",language:"English",tags:["fiction","novel","story","long form"],completion_status:"Ongoing"},
+ {id:"final-act",title:"The Final Act",summary:"English poetry by Raushan Raj.",category:"Poetry",username:"Raushan Raj",href:"poetry.html#final-act-title",language:"English",tags:["poetry","poem","verse","english"],completion_status:"Completed"},
+ {id:"miracle-chosen",title:"The Miracle of Being Chosen",summary:"A philosophical reflection on connection, choice and meaning.",category:"Ideas",username:"Raushan Raj",href:"ideas.html#the-miracle-of-being-chosen",language:"English",tags:["ideas","philosophy","reflection","essay"],completion_status:"Completed"}
+];
+function normaliseSearch(value){
+ return String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/\\s+/g," ").trim();
+}
+async function fetchPublished(query,limit,category,sort,language){
+ var localQuery=normaliseSearch(query);
  if(!db){
-  var localQuery=(query||"").trim().toLowerCase();
-  return STATIC_STORIES.filter(function(s){
-   var categoryMatch=!category||s.category.toLowerCase()===category.toLowerCase();
-   var queryMatch=!localQuery||(s.title+" "+s.summary+" "+s.category+" "+s.username).toLowerCase().indexOf(localQuery)!==-1;
-   return categoryMatch&&queryMatch;
-  }).slice(0,limit||24);
+  var local=STATIC_STORIES.filter(function(story){
+   var categoryMatch=!category||story.category.toLowerCase()===category.toLowerCase();
+   var languageMatch=!language||String(story.language||"").toLowerCase()===language.toLowerCase();
+   var haystack=[story.title,story.summary,story.category,story.username,story.language].concat(story.tags||[]).join(" ").toLocaleLowerCase();
+   var queryMatch=!localQuery||localQuery.split(" ").every(function(term){return haystack.indexOf(term)!==-1;});
+   return categoryMatch&&languageMatch&&queryMatch;
+  });
+  if(sort==="title")local.sort(function(a,b){return a.title.localeCompare(b.title);});
+  else if(sort==="oldest")local.reverse();
+  return local.slice(0,limit||24);
  }
- var q=(query||"").replace(/[%,()]/g," ").trim().slice(0,80);
+ var q=String(query||"").normalize("NFKC").replace(/[%,()\\\\]/g," ").replace(/\\s+/g," ").trim().slice(0,80);
+ var terms=q.split(" ").filter(Boolean).slice(0,6);
  var ascending=sort==="oldest";
  var base=function(){
   var request=db.from("aurelis_stories").select("id,title,summary,category,published_at,author_id,cover_url,tags,language,completion_status")
    .eq("status","published");
   if(category)request=request.eq("category",category);
+  if(language)request=request.eq("language",language);
   if(sort==="title")request=request.order("title",{ascending:true});
   else request=request.order("published_at",{ascending:ascending});
   return request.limit(limit||24);
  };
  var stories=[];
- if(q){
-  var direct=await base().or("title.ilike.%"+q+"%,summary.ilike.%"+q+"%,category.ilike.%"+q+"%");
+ if(terms.length){
+  var storyFilters=[];
+  terms.forEach(function(term){
+   storyFilters.push("title.ilike.%"+term+"%");
+   storyFilters.push("summary.ilike.%"+term+"%");
+   storyFilters.push("category.ilike.%"+term+"%");
+   storyFilters.push("language.ilike.%"+term+"%");
+  });
+  var direct=await base().or(storyFilters.join(","));
   if(direct.error)throw direct.error;
   stories=direct.data||[];
-  var tagged=await base().contains("tags",[q.toLowerCase()]);
+  var tagged=await base().overlaps("tags",terms);
   if(tagged.error)throw tagged.error;
-  var already={};stories.forEach(function(s){already[s.id]=true;});
-  (tagged.data||[]).forEach(function(s){if(!already[s.id]){stories.push(s);already[s.id]=true;}});
-  var people=await db.from("aurelis_profiles").select("id").or("username.ilike.%"+q+"%,display_name.ilike.%"+q+"%").limit(25);
+  var seen={};stories.forEach(function(story){seen[story.id]=true;});
+  (tagged.data||[]).forEach(function(story){if(!seen[story.id]){stories.push(story);seen[story.id]=true;}});
+  var profileFilters=[];
+  terms.forEach(function(term){
+   profileFilters.push("username.ilike.%"+term+"%");
+   profileFilters.push("display_name.ilike.%"+term+"%");
+  });
+  var people=await db.from("aurelis_profiles").select("id").or(profileFilters.join(",")).limit(25);
   if(people.error)throw people.error;
-  var personIds=(people.data||[]).map(function(p){return p.id;});
+  var personIds=(people.data||[]).map(function(profile){return profile.id;});
   if(personIds.length){
    var byAuthor=await base().in("author_id",personIds);
    if(byAuthor.error)throw byAuthor.error;
-   var seen={};stories.forEach(function(s){seen[s.id]=true;});
-   (byAuthor.data||[]).forEach(function(s){if(!seen[s.id]){stories.push(s);seen[s.id]=true;}});
+   stories.forEach(function(story){seen[story.id]=true;});
+   (byAuthor.data||[]).forEach(function(story){if(!seen[story.id]){stories.push(story);seen[story.id]=true;}});
   }
   if(sort==="title")stories.sort(function(a,b){return a.title.localeCompare(b.title);});
   else stories.sort(function(a,b){return (new Date(a.published_at||0)-new Date(b.published_at||0))*(ascending?1:-1);});
@@ -103,12 +130,24 @@ async function fetchPublished(query,limit,category,sort){
   var all=await base();if(all.error)throw all.error;stories=all.data||[];
  }
  if(!stories.length)return stories;
- var ids=Array.from(new Set(stories.map(function(s){return s.author_id;})));
+ var ids=Array.from(new Set(stories.map(function(story){return story.author_id;})));
  var profiles=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").in("id",ids);
  if(profiles.error)throw profiles.error;
- var byId={};(profiles.data||[]).forEach(function(p){byId[p.id]=p;});
- stories.forEach(function(s){s.aurelis_profiles=byId[s.author_id]||null;});
+ var byId={};(profiles.data||[]).forEach(function(profile){byId[profile.id]=profile;});
+ stories.forEach(function(story){story.aurelis_profiles=byId[story.author_id]||null;});
  return stories;
+}
+function partnerCard(){
+ var card=make("article","platform-partner-card");
+ card.setAttribute("aria-label","Featured community partner: The Quiet Scribe");
+ var mark=make("div","platform-partner-mark","✦");mark.setAttribute("aria-hidden","true");
+ var copy=make("div","platform-partner-copy");
+ copy.appendChild(make("p","platform-partner-kicker","FEATURED COMMUNITY PARTNER · EXTERNAL WEBSITE"));
+ copy.appendChild(make("h2","","The Quiet Scribe"));
+ copy.appendChild(make("p","","A quiet place for thoughts that have nowhere else to go. Write, think, read, and speak freely."));
+ var link=make("a","platform-partner-link","Enter the Quiet ↗");
+ link.href="https://the-quiet-scribe.pages.dev/";link.target="_blank";link.rel="noopener noreferrer";
+ copy.appendChild(link);card.append(mark,copy);return card;
 }
 async function loadLibrary(){
  var host=$("library-community-stories");if(!host)return;
@@ -133,21 +172,57 @@ async function loadHome(){
 async function loadDiscover(){
  var input=$("discover-search"),host=$("discover-results"),count=$("discover-count");
  if(!input||!host)return;
- var genre=$("discover-genre"),sort=$("discover-sort"),timer=0;
+ var genre=$("discover-genre"),sort=$("discover-sort"),language=$("discover-language"),clear=$("discover-clear"),timer=0,requestNumber=0;
+ var params=new URLSearchParams(location.search);
+ var initialGenre=params.get("genre")||"";
+ var initialLanguage=params.get("language")||"";
+ var initialSort=params.get("sort")||"newest";
+ input.value=params.get("q")||"";
+ if(genre&&Array.prototype.some.call(genre.options,function(option){return option.value===initialGenre;}))genre.value=initialGenre;
+ if(language&&Array.prototype.some.call(language.options,function(option){return option.value===initialLanguage;}))language.value=initialLanguage;
+ if(sort&&Array.prototype.some.call(sort.options,function(option){return option.value===initialSort;}))sort.value=initialSort;
+ function updateUrl(q,category,lang,order){
+  var next=new URLSearchParams();
+  if(q)next.set("q",q);
+  if(category)next.set("genre",category);
+  if(lang)next.set("language",lang);
+  if(order&&order!=="newest")next.set("sort",order);
+  var search=next.toString();
+  history.replaceState(null,"",location.pathname+(search?"?"+search:""));
+ }
  async function run(){
-  var q=input.value.trim(),category=genre?genre.value:"",order=sort?sort.value:"newest";
+  var thisRequest=++requestNumber;
+  var q=input.value.trim(),category=genre?genre.value:"",order=sort?sort.value:"newest",lang=language?language.value:"";
+  updateUrl(q,category,lang,order);
   messageBox(host,"Finding stories…");
   try{
-   var stories=await fetchPublished(q,60,category,order);host.replaceChildren();
-   if(count)count.textContent=stories.length+" "+(stories.length===1?"story":"stories");
-   if(!stories.length){messageBox(host,q||category?"No stories matched these filters. Try another genre or search.":"The community shelf is waiting for its first story.");return;}
-   stories.forEach(function(s){host.appendChild(storyCard(s,false));});
-  }catch(e){messageBox(host,"Search is temporarily unavailable. Check the backend setup and try again.");status("discover-status",e.message,"error");console.error(e);}
+   var stories=await fetchPublished(q,60,category,order,lang);
+   if(thisRequest!==requestNumber)return;
+   host.replaceChildren();
+   if(count)count.textContent=stories.length+" "+(stories.length===1?"story":"stories")+" · 1 featured partner";
+   var promo=partnerCard();
+   var partnerSearch=/quiet|scribe|journal|thought|silence/i.test(q);
+   if(partnerSearch)host.appendChild(promo);
+   if(!stories.length){
+    host.appendChild(make("p","platform-empty",q||category||lang?"No stories matched these filters. Try another search or clear the filters.":"The community shelf is waiting for its first story."));
+   }else stories.forEach(function(story){host.appendChild(storyCard(story,false));});
+   if(!partnerSearch)host.appendChild(promo);
+   status("discover-status","","");
+  }catch(error){
+   if(thisRequest!==requestNumber)return;
+   host.replaceChildren();
+   host.appendChild(make("p","platform-empty","Community search is temporarily unavailable. The featured partner is still here."));
+   host.appendChild(partnerCard());
+   if(count)count.textContent="Search temporarily unavailable · 1 featured partner";
+   status("discover-status","Search is temporarily unavailable. Please try again later.","error");
+   console.error("AURELIS discovery search:",error);
+  }
  }
- function refresh(){clearTimeout(timer);timer=setTimeout(run,220);}
+ function refresh(){clearTimeout(timer);timer=setTimeout(run,180);}
  input.addEventListener("input",refresh);
- if(genre)genre.addEventListener("change",refresh);
- if(sort)sort.addEventListener("change",refresh);
+ if(genre)genre.addEventListener("change",run);
+ if(language)language.addEventListener("change",run);
+ if(sort)sort.addEventListener("change",run);
  document.querySelectorAll("[data-genre]").forEach(function(button){
   button.addEventListener("click",function(){
    var value=button.getAttribute("data-genre")||"";
@@ -156,8 +231,18 @@ async function loadDiscover(){
    run();
   });
  });
- var initial=new URLSearchParams(location.search).get("q")||"";
- input.value=initial;run();
+ if(clear)clear.addEventListener("click",function(){
+  input.value="";if(genre)genre.value="";if(language)language.value="";if(sort)sort.value="newest";
+  document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item.getAttribute("data-genre")==="");});
+  run();input.focus();
+ });
+ document.addEventListener("keydown",function(event){
+  if(event.key==="/"&&!/input|textarea|select/i.test(document.activeElement&&document.activeElement.tagName||"")){
+   event.preventDefault();input.focus();
+  }
+ });
+ document.querySelectorAll("[data-genre]").forEach(function(item){item.classList.toggle("active",item.getAttribute("data-genre")===(genre?genre.value:""));});
+ run();
 }
 function getLocalGoogleProfile(){
  try{
