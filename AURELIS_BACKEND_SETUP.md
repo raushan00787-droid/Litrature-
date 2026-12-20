@@ -61,3 +61,10 @@ The public canonical domain is `https://aurelis-lit.pages.dev/`. Keep the Supaba
 ## Safety and moderation
 
 AURELIS does not currently provide open direct messages or public comments. Keep these disabled until a staffed moderation process and effective abuse controls exist. Story reports are stored privately when Supabase is configured, but a public moderation console is not yet included. Review reports and submissions before inviting a large community.
+
+
+## Creator Studio additions
+
+The Writer's Desk includes a browser-side Creator Studio toolkit: reader preview, focus mode, chapter reordering and duplication, word-goal tracking, manuscript statistics, find-and-replace across chapters, TXT/Markdown import, Markdown/TXT/HTML export, local version checkpoints and a live publishing-readiness checklist. Checkpoints and word goals are stored only in the current browser profile; they are not cloud version history and do not sync across devices.
+
+The editor does not claim to support scheduled publishing, collaborative editing, comments or automatic moderation. Public publishing still requires a configured Supabase project, the current database schema and a signed-in author. Do not announce a global open-registration launch until backend, moderation and data-deletion processes have been reviewed.

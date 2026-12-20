@@ -23,6 +23,7 @@ jobs:
           node --check aurelis-platform.js
           node --check aurelis-auth.js
           node --check aurelis-studio.js
+          node --check aurelis-creator-tools.js
           node --check aurelis-sw.js
       - name: Validate site assets and local links
         run: node scripts/aurelis-smoke-check.mjs

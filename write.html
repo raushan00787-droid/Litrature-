@@ -4,9 +4,10 @@
 <meta name="theme-color" content="#172a3c"><meta name="description" content="Write, organise, save and publish stories under your own AURELIS author ID.">
 <title>Write | AURELIS</title>
 <link rel="icon" type="image/svg+xml" href="aurelis-icon.svg"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="aurelis.css?v=20261217-localfix3">
+<link rel="stylesheet" href="aurelis.css?v=20261220-creator-studio">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="aurelis-platform-config.js?v=20261217-localfix3"></script>
-<script src="aurelis.js?v=20261217-localfix3" defer></script><script src="aurelis-platform.js?v=20261217-localfix3" defer></script>
+<script src="aurelis.js?v=20261217-localfix3" defer></script><script src="aurelis-platform.js?v=20261220-creator-studio" defer></script>
+<script src="aurelis-creator-tools.js?v=20261220-creator-studio" defer></script>
 </head><body class="author-house-page" data-platform="writer">
 <header><div class="wrap nav"><a class="logo" href="index.html">AURELIS</a><nav class="links" aria-label="Main navigation"><a href="index.html">Home</a><a href="discover.html">Discover</a><a href="my-id.html">My ID</a><a class="nav-cta" href="write.html">＋ Write</a></nav></div></header>
 <main><div class="wrap platform-page platform-write-page">
@@ -27,10 +28,55 @@
 <div class="platform-check-item" id="check-chapter"><i>03</i><span>First chapter</span><b>○</b></div>
 <div class="platform-check-item" id="check-credit"><i>04</i><span>Original work confirmation</span><b>○</b></div>
 </section>
+
+<section class="platform-panel creator-preflight-panel">
+ <span class="ah-overline">EDITORIAL QUALITY CHECK</span><h3>Ready for readers?</h3>
+ <p id="creator-preflight-status" role="status" aria-live="polite">Checking your manuscript…</p>
+ <ul id="creator-preflight-list"></ul>
+ <p id="creator-cover-hint" class="platform-help">A cover is optional, but recommended for a finished book.</p>
+</section>
 </aside>
 <section class="platform-editor-main">
 <form id="writer-form" class="platform-form">
 <div class="platform-form-top"><div><span class="ah-overline" id="writer-form-label">NEW STORY</span><p id="writer-save-state">Not saved yet</p></div><span id="writer-word-count" class="platform-word-count">0 words</span></div>
+
+<section class="platform-panel creator-tool-deck" aria-labelledby="creator-tools-title">
+ <div class="creator-tool-heading"><div><span class="ah-overline">THE EDITOR'S TOOLKIT</span><h2 id="creator-tools-title">Creator Studio</h2><p>Shape the manuscript, check the reader experience and keep portable copies of your work.</p></div></div>
+ <div class="creator-metrics" aria-live="polite">
+  <div class="creator-metric"><strong id="creator-total-words">0</strong><span>Total words</span></div>
+  <div class="creator-metric"><strong id="creator-total-chapters">1</strong><span>Chapters</span></div>
+  <div class="creator-metric"><strong id="creator-reading-time">1 min</strong><span>Estimated read</span></div>
+  <div class="creator-metric"><strong id="creator-character-count">0</strong><span>Characters</span></div>
+ </div>
+ <div class="creator-goal">
+  <div><label for="creator-word-goal">Manuscript word goal</label><input id="creator-word-goal" type="number" min="100" max="100000" step="100" value="1500"></div>
+  <div><progress id="creator-goal-progress" max="1500" value="0" aria-label="Writing goal progress"></progress><output id="creator-goal-label">0 / 1,500 words · 0%</output></div>
+ </div>
+ <div class="creator-tool-actions">
+  <button type="button" id="creator-preview-button" class="creator-tool-button creator-tool-button-primary">Preview as reader ↗</button>
+  <button type="button" id="creator-focus-button" class="creator-tool-button" aria-pressed="false">Focus mode</button>
+  <button type="button" id="creator-checkpoint-button" class="creator-tool-button">Save checkpoint</button>
+  <button type="button" id="creator-export-md" class="creator-tool-button">Export Markdown</button>
+  <button type="button" id="creator-export-txt" class="creator-tool-button">Export TXT</button>
+  <button type="button" id="creator-export-html" class="creator-tool-button">Export HTML</button>
+ </div>
+ <div class="creator-tool-details">
+  <details><summary>Find & replace</summary><div class="creator-tool-detail-body">
+   <label for="creator-find">Find text</label><input id="creator-find" type="search" placeholder="Exact text to find">
+   <label for="creator-replace">Replace with</label><input id="creator-replace" type="text" placeholder="Replacement text">
+   <button type="button" id="creator-replace-button" class="creator-tool-button">Replace across chapters</button><p id="creator-replace-status" class="creator-tool-status" role="status"></p>
+  </div></details>
+  <details><summary>Import manuscript</summary><div class="creator-tool-detail-body">
+   <p class="creator-tool-status">Import TXT or Markdown up to 2 MB. Chapter headings like “Chapter 1” can be split into separate chapters.</p>
+   <input id="creator-import-file" type="file" accept=".txt,.md,text/plain,text/markdown" hidden>
+   <button type="button" id="creator-import-button" class="creator-tool-button">Choose TXT / MD file</button><p id="creator-import-status" class="creator-tool-status" role="status"></p>
+  </div></details>
+  <details><summary>Version checkpoints</summary><div class="creator-tool-detail-body">
+   <label for="creator-history-select">Saved on this device</label><select id="creator-history-select"><option value="">No checkpoints yet</option></select>
+   <button type="button" id="creator-restore-button" class="creator-tool-button">Restore selected checkpoint</button><p id="creator-checkpoint-status" class="creator-tool-status" role="status">Checkpoints keep text and story details in this browser. They do not sync to other devices.</p>
+  </div></details>
+ </div>
+</section>
 <input type="hidden" id="writer-story-id">
 <div class="platform-form-section"><div class="platform-form-section-head"><span>01</span><h2>Story details</h2></div>
 <label for="writer-title">Story title <span class="platform-required">*</span></label><input id="writer-title" maxlength="140" required placeholder="Give your story a memorable name">
@@ -54,6 +100,13 @@
 </div>
 </form>
 </section></div>
+
+<div id="creator-preview" class="creator-preview" hidden aria-hidden="true">
+ <section class="creator-preview-shell" role="dialog" aria-modal="true" aria-label="Reader preview">
+  <button type="button" id="creator-preview-close" class="creator-preview-close">Close preview ✕</button>
+  <div id="creator-preview-content"></div>
+ </section>
+</div>
 <div class="platform-guidelines"><strong>AURELIS community guidelines</strong><p>Publish your own work, respect other writers, avoid harassment and keep private details private. Stories may be reported by readers and reviewed by the platform team.</p></div>
 </section></div></main>
 <footer class="ah-footer"><div class="wrap"><a class="logo" href="index.html">AURELIS</a><span>Created by <strong>Raushan Raj & Anushka</strong></span><span>© 2026 · Read. Write. Belong.</span></div></footer>
