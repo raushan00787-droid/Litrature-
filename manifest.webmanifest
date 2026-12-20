@@ -21,5 +21,47 @@
     "education",
     "entertainment"
   ],
-  "prefer_related_applications": false
+  "prefer_related_applications": false,
+  "id": "./",
+  "shortcuts": [
+    {
+      "name": "Discover stories",
+      "short_name": "Discover",
+      "description": "Explore stories on AURELIS.",
+      "url": "./discover.html",
+      "icons": [
+        {
+          "src": "./aurelis-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Write a story",
+      "short_name": "Write",
+      "description": "Open the AURELIS Writer's Desk.",
+      "url": "./write.html",
+      "icons": [
+        {
+          "src": "./aurelis-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    },
+    {
+      "name": "Offline shelf",
+      "short_name": "Offline Shelf",
+      "description": "Open your books saved on this device.",
+      "url": "./library.html",
+      "icons": [
+        {
+          "src": "./aurelis-icon.svg",
+          "sizes": "any",
+          "type": "image/svg+xml"
+        }
+      ]
+    }
+  ]
 }

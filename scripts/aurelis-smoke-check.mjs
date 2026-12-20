@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const required=["index.html","discover.html","read.html","library.html","guidelines.html","privacy.html","terms.html","write.html","aurelis-platform.js","aurelis-creator-tools.js","aurelis-partner-popup.js","aurelis.js","aurelis.css","aurelis-sw.js","manifest.webmanifest","robots.txt","sitemap.xml","_headers"];
+const required=["index.html","discover.html","read.html","library.html","guidelines.html","privacy.html","terms.html","write.html","aurelis-platform.js","aurelis-app.js","aurelis-creator-tools.js","aurelis-partner-popup.js","aurelis.js","aurelis.css","aurelis-sw.js","manifest.webmanifest","robots.txt","sitemap.xml","_headers"];
 const errors=[];
 for(const file of required)if(!fs.existsSync(path.join(root,file)))errors.push("Missing required file: "+file);
 try{JSON.parse(fs.readFileSync(path.join(root,"manifest.webmanifest"),"utf8"));}catch{errors.push("manifest.webmanifest is not valid JSON");}
@@ -27,8 +27,18 @@ for(const token of ["MutationObserver","replaceText","creator-checkpoints","open
 const style=fs.readFileSync(path.join(root,"aurelis.css"),"utf8");
 if(!style.includes(".creator-tool-deck")||!style.includes(".creator-preview"))errors.push("Creator Studio styles missing");
 const worker=fs.readFileSync(path.join(root,"aurelis-sw.js"),"utf8");
-if(!worker.includes("aurelis-shell-v25")||!worker.includes("aurelis-creator-tools.js"))errors.push("Creator Studio is missing from the offline app cache");
+if(!worker.includes("aurelis-shell-v26")||!worker.includes("aurelis-creator-tools.js"))errors.push("Creator Studio is missing from the offline app cache");
 
+const app=fs.readFileSync(path.join(root,"aurelis-app.js"),"utf8");
+for(const token of ["indexedDB.open","saveStory","openOfflineReader","renderOfflineShelf","beforeinstallprompt","aurelis:offline-progress"])if(!app.includes(token))errors.push("Missing app-core feature: "+token);
+const reader=fs.readFileSync(path.join(root,"read.html"),"utf8");
+if(!reader.includes('id="reader-save-offline"')||!reader.includes("aurelis-app.js"))errors.push("Offline reader controls or app script missing");
+const library=fs.readFileSync(path.join(root,"library.html"),"utf8");
+if(!library.includes('id="aurelis-offline-shelf-list"')||!library.includes("aurelis-app.js"))errors.push("Offline shelf UI or app script missing");
+for(const page of ["index.html","discover.html","write.html","my-id.html","account.html","profile.html"]){
+ const source=fs.readFileSync(path.join(root,page),"utf8");
+ if(!source.includes("aurelis-app.js"))errors.push(page+" is missing the installable app core");
+}
 const popup=fs.readFileSync(path.join(root,"aurelis-partner-popup.js"),"utf8");
 for(const token of ["aurelis:partner-popup-last-shown:v1","DISPLAY_INTERVAL","aria-modal","https://the-quiet-scribe.pages.dev/","Maybe later"])if(!popup.includes(token))errors.push("Missing partner popup behaviour: "+token);
 const home=fs.readFileSync(path.join(root,"index.html"),"utf8");

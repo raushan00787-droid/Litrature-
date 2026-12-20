@@ -68,3 +68,10 @@ AURELIS does not currently provide open direct messages or public comments. Keep
 The Writer's Desk includes a browser-side Creator Studio toolkit: reader preview, focus mode, chapter reordering and duplication, word-goal tracking, manuscript statistics, find-and-replace across chapters, TXT/Markdown import, Markdown/TXT/HTML export, local version checkpoints and a live publishing-readiness checklist. Checkpoints and word goals are stored only in the current browser profile; they are not cloud version history and do not sync across devices.
 
 The editor does not claim to support scheduled publishing, collaborative editing, comments or automatic moderation. Public publishing still requires a configured Supabase project, the current database schema and a signed-in author. Do not announce a global open-registration launch until backend, moderation and data-deletion processes have been reviewed.
+
+
+## AURELIS installable app and offline reader
+
+The AURELIS app shell can be installed where the browser supports the PWA install prompt. On iOS, the install control gives the user the browser's Add to Home Screen steps. The manifest includes shortcuts to Discover, Write and the Library.
+
+Readers can explicitly save a published story to the device from its reader page. The story's title, summary, author byline, metadata and chapter text are stored in IndexedDB on that device. The Library page lists these local copies and lets the reader open or remove them. Offline reading progress is stored locally. Saved copies are not uploaded, synchronised between devices, or a replacement for the author's published source. The feature does not cache account-only actions, likes, reports or follow state.
