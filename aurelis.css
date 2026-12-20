@@ -2262,3 +2262,51 @@ body.aurelis-account-page .aurelis-auth-divider { margin:17px 0; }
  .platform-draft-thumb{width:45px;height:60px;flex-basis:45px}
  .platform-id-subnav a{padding:8px 11px;font-size:.53rem}
 }
+
+
+/* QUIET SCRIBE CROSS-PROMOTION · RECIPROCAL READING SHELF */
+.wp-quiet-promo{
+  display:flex;align-items:flex-start;gap:22px;
+  padding:clamp(20px,4vw,32px);border:1px solid rgba(189,200,199,.2);
+  border-radius:19px;
+  background:radial-gradient(ellipse at 100% 0%,rgba(100,124,133,.13),transparent 58%),linear-gradient(145deg,rgba(27,31,42,.96),rgba(12,15,22,.98));
+  box-shadow:0 18px 48px rgba(19,31,43,.11)
+}
+.wp-quiet-promo-mark{
+  display:grid;flex:0 0 62px;place-items:center;width:62px;height:78px;
+  border:1px solid rgba(189,200,199,.24);border-radius:4px 13px 4px 4px;
+  color:#d6ded9;font:400 36px var(--aurelis-serif);
+  background:linear-gradient(145deg,rgba(130,151,143,.12),rgba(18,22,27,.1));
+  box-shadow:inset 4px 0 rgba(189,200,199,.06)
+}
+.wp-quiet-promo-copy{flex:1;min-width:0}
+.wp-quiet-promo-kicker{
+  margin:0 0 7px;color:#8fa9a2;
+  font:800 9px/1.7 var(--aurelis-sans);letter-spacing:.16em
+}
+.wp-quiet-promo-copy h3{
+  margin:0 0 10px;color:#e8e3d8;
+  font:400 clamp(24px,3vw,29px)/1.2 var(--aurelis-serif);letter-spacing:-.025em
+}
+.wp-quiet-promo-copy>p:not(.wp-quiet-promo-kicker){
+  max-width:570px;margin:0 0 19px;color:#a4a8b4;
+  font:400 13px/1.9 var(--aurelis-sans)
+}
+.wp-quiet-promo-link{
+  display:inline-flex;align-items:center;gap:12px;padding-bottom:5px;
+  border-bottom:1px solid rgba(189,200,199,.25);color:#d1d9d5;
+  font:700 12px/1.4 var(--aurelis-sans);text-decoration:none;
+  transition:gap .2s ease,color .2s ease
+}
+.wp-quiet-promo-link:hover{gap:17px;color:#fffaf2}
+.wp-quiet-promo-star{color:var(--aurelis-gold);font-size:1.15rem}
+.wp-quiet-promo-note{
+  margin:24px 0 0;color:var(--aurelis-muted);
+  font:italic 13px/1.6 var(--aurelis-serif);text-align:center
+}
+@media(max-width:620px){
+  .wp-quiet-promo{gap:15px;padding:18px}
+  .wp-quiet-promo-mark{flex-basis:48px;width:48px;height:62px;font-size:29px}
+  .wp-quiet-promo-copy h3{font-size:25px}
+  .wp-quiet-promo-kicker{font-size:8px;letter-spacing:.13em}
+}
