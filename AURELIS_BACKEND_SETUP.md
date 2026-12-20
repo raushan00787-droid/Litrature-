@@ -15,10 +15,10 @@ The browser receives only the Supabase Project URL and anon/publishable key. Nev
 
 1. Create a Supabase project.
 2. Open **SQL Editor** and run the full, latest `supabase-schema.sql`. This creates the profile/story tables and the feature tables for bookmarks, reading progress, follows, story reports, aggregate likes and cover storage. It is safe to re-run after later schema updates.
-3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://raushan00787-droid.github.io/Litrature-/` and add `https://raushan00787-droid.github.io/Litrature-/**` to the Redirect URLs allowlist.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to `https://aurelis-lit.pages.dev/` and add `https://aurelis-lit.pages.dev/**` to the Redirect URLs allowlist.
 4. In Supabase **Authentication → Providers → Google**, enable Google and configure it with the existing Quiet Scribe OAuth Web Client ID and its client secret. Enter the client secret only in Supabase Dashboard. Do not put it in this repository or send it in chat.
 5. In Google Cloud Console, keep this AURELIS value under **Authorized JavaScript origins**:
-   `https://raushan00787-droid.github.io`
+   `https://aurelis-lit.pages.dev/`
 6. Add the Supabase callback URL shown by the Supabase Google provider setup to the Google OAuth client's **Authorized redirect URIs**. It will look like:
    `https://YOUR_PROJECT_REF.supabase.co/auth/v1/callback`
    Keep Quiet Scribe's existing origin and redirect URI too.
@@ -50,3 +50,14 @@ The database enforces row ownership using Row Level Security:
 Before opening community registration widely, review submissions and set a moderation process. Pending reports can be reviewed in Supabase Dashboard; a dedicated public-facing moderation console and comment system are not included yet.
 
 Until a real Supabase project is configured and its public values are added to `aurelis-platform-config.js`, AURELIS offers a limited local-first fallback: a signed-in user can create a device-local author profile, prepare manuscripts, autosave private local drafts and export a manuscript. These local drafts do not sync to another device and are not public. Cloud profiles, public publishing, cover uploads, follows, likes, saved shelves and synced reading progress remain locked until the Supabase backend is configured. The frontend code being deployed does not mean cloud publishing is already live.
+
+
+## Public search and discovery
+
+The public Discover page includes a small curated catalogue when Supabase is not configured, so search remains useful instead of failing with an undefined backend fallback. The Quiet Scribe is shown as a clearly labelled community partner card, separate from story results. Language filtering currently covers common languages; the catalogue's language metadata can be expanded as more writers join.
+
+The public canonical domain is `https://aurelis-lit.pages.dev/`. Keep the Supabase Site URL, Google authorized origin, sitemap and canonical metadata aligned with the domain that readers actually use.
+
+## Safety and moderation
+
+AURELIS does not currently provide open direct messages or public comments. Keep these disabled until a staffed moderation process and effective abuse controls exist. Story reports are stored privately when Supabase is configured, but a public moderation console is not yet included. Review reports and submissions before inviting a large community.
