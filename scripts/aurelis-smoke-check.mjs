@@ -20,10 +20,13 @@ for(const file of ["index.html","discover.html","read.html","library.html","guid
 }
 const config=fs.readFileSync(path.join(root,"aurelis-platform-config.js"),"utf8");
 if(/sb_secret_[A-Za-z0-9]+|-----BEGIN [A-Z ]*PRIVATE KEY-----/i.test(config))errors.push("Server-only credential found in browser config");
-if(errors.length){console.error("AURELIS quality check failed:");errors.forEach(error=>console.error(" - "+error));process.exit(1);}
-console.log("AURELIS quality check passed. Required platform assets and seven key pages inspected.");
-
 const writer=fs.readFileSync(path.join(root,"write.html"),"utf8");
 for(const id of ["creator-preview-button","creator-focus-button","creator-checkpoint-button","creator-export-md","creator-export-txt","creator-export-html","creator-import-file","creator-preflight-list"])if(!writer.includes('id="'+id+'"'))errors.push("Missing Creator Studio control: "+id);
 const creator=fs.readFileSync(path.join(root,"aurelis-creator-tools.js"),"utf8");
-for(const token of ["MutationObserver","findReplace","creator-checkpoints","openPreview","importManuscript"])if(!creator.includes(token))errors.push("Missing Creator Studio feature: "+token);
+for(const token of ["MutationObserver","replaceText","creator-checkpoints","openPreview","importManuscript"])if(!creator.includes(token))errors.push("Missing Creator Studio feature: "+token);
+const style=fs.readFileSync(path.join(root,"aurelis.css"),"utf8");
+if(!style.includes(".creator-tool-deck")||!style.includes(".creator-preview"))errors.push("Creator Studio styles missing");
+const worker=fs.readFileSync(path.join(root,"aurelis-sw.js"),"utf8");
+if(!worker.includes("aurelis-shell-v24")||!worker.includes("aurelis-creator-tools.js"))errors.push("Creator Studio is missing from the offline app cache");
+if(errors.length){console.error("AURELIS quality check failed:");errors.forEach(error=>console.error(" - "+error));process.exit(1);}
+console.log("AURELIS quality check passed. Platform assets, reader controls, Creator Studio tools, offline cache and local links inspected.");
