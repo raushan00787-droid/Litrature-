@@ -2430,3 +2430,23 @@ body.creator-preview-open{overflow:hidden}
  body.creator-focus-active header,body.creator-focus-active .creator-tool-deck,body.creator-focus-active .platform-editor-sidebar{display:none!important}
  .creator-preview{display:none!important}
 }
+
+/* AURELIS FEATURED PARTNER POPUP */
+.aurelis-partner-overlay[hidden]{display:none!important}
+.aurelis-partner-overlay{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:18px;background:rgba(11,19,29,.72);backdrop-filter:blur(8px);animation:aurelisPartnerFade .22s ease-out}
+.aurelis-partner-dialog{position:relative;width:min(480px,100%);padding:clamp(28px,5vw,44px);border:1px solid rgba(226,211,187,.3);border-radius:8px;background:radial-gradient(ellipse at 50% 0%,rgba(160,177,169,.18),transparent 55%),linear-gradient(145deg,#203447,#101a26);color:#fffaf2;text-align:center;box-shadow:0 25px 90px rgba(0,0,0,.38);animation:aurelisPartnerRise .28s ease-out}
+.aurelis-partner-close{position:absolute;top:12px;right:14px;display:grid;place-items:center;width:36px;height:36px;border:1px solid rgba(255,250,242,.2);border-radius:50%;background:rgba(255,255,255,.05);color:#fffaf2;font:300 24px/1 var(--aurelis-sans);cursor:pointer}
+.aurelis-partner-close:hover{background:rgba(255,255,255,.13)}
+.aurelis-partner-mark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 17px;border:1px solid rgba(234,211,179,.45);border-radius:4px 15px 4px 4px;color:#ead3b3;font:400 34px var(--aurelis-serif);background:rgba(255,255,255,.045);box-shadow:inset 5px 0 rgba(255,255,255,.045)}
+.aurelis-partner-kicker{margin:0 0 12px;color:#b7c7c1;font:800 .55rem/1.6 var(--aurelis-sans);letter-spacing:.16em}
+.aurelis-partner-dialog h2{margin:0 0 12px;color:#fffaf2;font:500 clamp(2rem,7vw,2.8rem)/1.08 var(--aurelis-serif);letter-spacing:-.04em}
+.aurelis-partner-description{max-width:350px;margin:0 auto 24px;color:rgba(255,250,242,.76);font:400 .84rem/1.85 var(--aurelis-sans)}
+.aurelis-partner-visit{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:12px 19px;border:1px solid #ead3b3;border-radius:2px;background:#ead3b3;color:#1b2b39;font:800 .6rem var(--aurelis-sans);letter-spacing:.07em;text-decoration:none;text-transform:uppercase;transition:transform .18s ease,background .18s ease}
+.aurelis-partner-visit:hover{transform:translateY(-2px);background:#fff0d9}
+.aurelis-partner-later{display:block;margin:13px auto 0;padding:7px 12px;border:0;background:transparent;color:rgba(255,250,242,.68);font:600 .65rem var(--aurelis-sans);cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.aurelis-partner-note{margin:20px 0 0;color:rgba(255,250,242,.48);font:italic .8rem/1.5 var(--aurelis-serif)}
+body.aurelis-partner-popup-open{overflow:hidden}
+@keyframes aurelisPartnerFade{from{opacity:0}to{opacity:1}}
+@keyframes aurelisPartnerRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.aurelis-partner-overlay{padding:12px}.aurelis-partner-dialog{padding:31px 22px 25px}.aurelis-partner-description{font-size:.79rem}.aurelis-partner-mark{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){.aurelis-partner-overlay,.aurelis-partner-dialog{animation:none}.aurelis-partner-visit{transition:none}}

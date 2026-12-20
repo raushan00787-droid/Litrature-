@@ -28,5 +28,17 @@ const style=fs.readFileSync(path.join(root,"aurelis.css"),"utf8");
 if(!style.includes(".creator-tool-deck")||!style.includes(".creator-preview"))errors.push("Creator Studio styles missing");
 const worker=fs.readFileSync(path.join(root,"aurelis-sw.js"),"utf8");
 if(!worker.includes("aurelis-shell-v24")||!worker.includes("aurelis-creator-tools.js"))errors.push("Creator Studio is missing from the offline app cache");
+
+const popup=fs.readFileSync(path.join(root,"aurelis-partner-popup.js"),"utf8");
+for(const token of ["aurelis:partner-popup-last-shown:v1","DISPLAY_INTERVAL","aria-modal","https://the-quiet-scribe.pages.dev/","Maybe later"])if(!popup.includes(token))errors.push("Missing partner popup behaviour: "+token);
+const home=fs.readFileSync(path.join(root,"index.html"),"utf8");
+if(home.includes("wp-quiet-scribe")||home.includes("wp-quiet-promo"))errors.push("Old bottom partner promotion still exists on home page");
+const discovery=fs.readFileSync(path.join(root,"aurelis-platform.js"),"utf8");
+if(discovery.includes("platform-partner-card")||discovery.includes("partnerCard()"))errors.push("Old inline discovery partner card still exists");
+for(const page of ["index.html","discover.html"]){
+ const source=fs.readFileSync(path.join(root,page),"utf8");
+ if(!source.includes("aurelis-partner-popup.js"))errors.push(page+" is missing the partner popup script");
+}
+
 if(errors.length){console.error("AURELIS quality check failed:");errors.forEach(error=>console.error(" - "+error));process.exit(1);}
 console.log("AURELIS quality check passed. Platform assets, reader controls, Creator Studio tools, offline cache and local links inspected.");

@@ -114,18 +114,6 @@ async function fetchPublished(query,limit,category,sort,language,offset){
  stories.forEach(function(story){story.aurelis_profiles=byId[story.author_id]||null;});
  var pageRows=stories.slice(start,start+pageSize+1),hasMore=pageRows.length>pageSize,page=pageRows.slice(0,pageSize);page.hasMore=hasMore;return page;
 }
-function partnerCard(){
- var card=make("article","platform-partner-card");
- card.setAttribute("aria-label","Featured community partner: The Quiet Scribe");
- var mark=make("div","platform-partner-mark","✦");mark.setAttribute("aria-hidden","true");
- var copy=make("div","platform-partner-copy");
- copy.appendChild(make("p","platform-partner-kicker","FEATURED COMMUNITY PARTNER · EXTERNAL WEBSITE"));
- copy.appendChild(make("h2","","The Quiet Scribe"));
- copy.appendChild(make("p","","A quiet place for thoughts that have nowhere else to go. Write, think, read, and speak freely."));
- var link=make("a","platform-partner-link","Enter the Quiet ↗");
- link.href="https://the-quiet-scribe.pages.dev/";link.target="_blank";link.rel="noopener noreferrer";
- copy.appendChild(link);card.append(mark,copy);return card;
-}
 async function loadLibrary(){
  var host=$("library-community-stories");if(!host)return;
  if(!configured){messageBox(host,"Community stories will appear here after AURELIS Cloud is connected. The founding shelves above remain open.");return;}
@@ -166,20 +154,17 @@ async function loadDiscover(){
   isLoading=true;if(loadMore){loadMore.disabled=true;loadMore.textContent="Loading…";}if(reset)messageBox(host,"Finding stories…");
   try{
    var stories=await fetchPublished(q,pageSize,category,order,lang,pageOffset);if(requestId!==requestNumber)return;
-   var partnerSearch=/quiet|scribe|journal|thought|silence/i.test(q),oldPromo=host.querySelector(".platform-partner-card");if(oldPromo)oldPromo.remove();
    if(reset)host.replaceChildren();
-   if(partnerSearch){var promoted=partnerCard();if(host.firstChild)host.insertBefore(promoted,host.firstChild);else host.appendChild(promoted);}
    if(!stories.length&&reset)host.appendChild(make("p","platform-empty",q||category||lang?"No stories matched these filters. Try another search or clear the filters.":"The community shelf is waiting for its first story."));
    else stories.forEach(function(story){host.appendChild(storyCard(story,false));});
-   pageOffset+=stories.length;if(!partnerSearch)host.appendChild(partnerCard());
-   if(count)count.textContent=pageOffset+" "+(pageOffset===1?"story":"stories")+" shown · 1 featured partner";
+   pageOffset+=stories.length;
+   if(count)count.textContent=pageOffset+" "+(pageOffset===1?"story":"stories")+" shown";
    if(loadMore){loadMore.hidden=!stories.hasMore;loadMore.disabled=false;loadMore.textContent="Load more stories";}
    status("discover-status","","");isLoading=false;
   }catch(error){
    if(requestId!==requestNumber)return;if(reset)host.replaceChildren();
-   host.appendChild(make("p","platform-empty","Community search is temporarily unavailable. The featured partner is still here."));
-   if(!host.querySelector(".platform-partner-card"))host.appendChild(partnerCard());
-   if(count)count.textContent="Search temporarily unavailable · 1 featured partner";
+   host.appendChild(make("p","platform-empty","Community search is temporarily unavailable. Please try again later."));
+   if(count)count.textContent="Search temporarily unavailable";
    if(loadMore){loadMore.hidden=true;loadMore.disabled=false;loadMore.textContent="Load more stories";}
    status("discover-status","Search is temporarily unavailable. Please try again later.","error");console.error("AURELIS discovery search:",error);isLoading=false;
   }
