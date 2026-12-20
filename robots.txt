@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /account.html
+Disallow: /my-id.html
+Disallow: /write.html
+Disallow: /studio.html
+
+Sitemap: https://aurelis-lit.pages.dev/sitemap.xml
