@@ -4,10 +4,10 @@
 <meta name="theme-color" content="#172a3c"><meta name="description" content="Write, organise, save and publish stories under your own AURELIS author ID.">
 <title>Write | AURELIS</title>
 <link rel="icon" type="image/svg+xml" href="aurelis-icon.svg"><link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="aurelis.css?v=20261220-creator-studio">
+<link rel="stylesheet" href="aurelis.css?v=20261220-publishing-suite">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="aurelis-platform-config.js?v=20261217-localfix3"></script>
 <script src="aurelis.js?v=20261217-localfix3" defer></script><script src="aurelis-app.js?v=20261220-app-tech" defer></script><script src="aurelis-platform.js?v=20261220-creator-studio" defer></script>
-<script src="aurelis-creator-tools.js?v=20261220-creator-studio" defer></script>
+<script src="aurelis-creator-tools.js?v=20261220-creator-studio" defer></script><script src="aurelis-publishing-suite.js?v=20261220-publishing-suite" defer></script>
 </head><body class="author-house-page" data-platform="writer">
 <header><div class="wrap nav"><a class="logo" href="index.html">AURELIS</a><nav class="links" aria-label="Main navigation"><a href="index.html">Home</a><a href="discover.html">Discover</a><a href="my-id.html">My ID</a><a class="nav-cta" href="write.html">＋ Write</a></nav></div></header>
 <main><div class="wrap platform-page platform-write-page">
@@ -59,6 +59,10 @@
   <button type="button" id="creator-export-md" class="creator-tool-button">Export Markdown</button>
   <button type="button" id="creator-export-txt" class="creator-tool-button">Export TXT</button>
   <button type="button" id="creator-export-html" class="creator-tool-button">Export HTML</button>
+  <button type="button" id="pub-export-epub" class="creator-tool-button creator-tool-button-primary">Export EPUB 3</button>
+  <button type="button" id="pub-export-print" class="creator-tool-button">Print interior HTML</button>
+  <button type="button" id="pub-export-metadata" class="creator-tool-button">Book metadata JSON</button>
+  <button type="button" id="pub-export-package" class="creator-tool-button">Publisher kit ZIP</button>
  </div>
  <div class="creator-tool-details">
   <details><summary>Find & replace</summary><div class="creator-tool-detail-body">
@@ -86,11 +90,39 @@
 <div class="platform-form-row"><div><label for="writer-completion">Story status</label><select id="writer-completion"><option>Ongoing</option><option>Completed</option><option>On hiatus</option></select></div><div><label for="writer-rating">Reader rating</label><select id="writer-rating"><option>Everyone</option><option>Teen</option></select></div></div>
 <fieldset class="platform-content-notes"><legend>Content notes <span class="platform-optional">Optional</span></legend><label><input type="checkbox" name="writer-note" value="Mild violence"> Mild violence</label><label><input type="checkbox" name="writer-note" value="Strong language"> Strong language</label><label><input type="checkbox" name="writer-note" value="Sensitive themes"> Sensitive themes</label></fieldset>
 </div>
-<div class="platform-form-section"><div class="platform-form-section-head"><span>02</span><h2>Chapters</h2><button type="button" id="writer-add-chapter" class="platform-secondary-button">＋ Add chapter</button></div>
+<div class="platform-form-section publishing-metadata-section"><div class="platform-form-section-head"><span>02</span><h2>Book production details</h2></div>
+<p class="platform-help">These details travel inside your EPUB and publisher handoff exports. Production metadata is saved in this browser and is not synced to AURELIS Cloud yet.</p>
+<div class="publishing-field-grid">
+ <div><label for="pub-subtitle">Subtitle</label><input id="pub-subtitle" maxlength="160" placeholder="Optional book subtitle"></div>
+ <div><label for="pub-series">Series name</label><input id="pub-series" maxlength="120" placeholder="Optional series"></div>
+ <div><label for="pub-series-number">Series number</label><input id="pub-series-number" maxlength="20" placeholder="e.g. 1"></div>
+ <div><label for="pub-edition">Edition</label><input id="pub-edition" maxlength="60" placeholder="e.g. First edition"></div>
+ <div><label for="pub-publisher">Publisher / imprint</label><input id="pub-publisher" maxlength="120" placeholder="Publisher or imprint name"></div>
+ <div><label for="pub-isbn">ISBN (optional)</label><input id="pub-isbn" inputmode="numeric" maxlength="24" placeholder="Enter an assigned ISBN"></div>
+ <div><label for="pub-year">Publication year</label><input id="pub-year" type="number" min="1450" max="2100" value="2026"></div>
+ <div><label for="pub-copyright">Copyright / rights line</label><input id="pub-copyright" maxlength="220" placeholder="© Year Author. All rights reserved."></div>
+ <div><label for="pub-trim-size">Print trim size</label><select id="pub-trim-size"><option value="A5">A5</option><option value="5x8">5 × 8 in</option><option value="5.5x8.5" selected>5.5 × 8.5 in</option><option value="6x9">6 × 9 in</option></select></div>
+</div>
+<details class="publishing-frontmatter"><summary>Front matter pages · dedication, acknowledgements, author note</summary>
+ <div class="publishing-frontmatter-body">
+  <label for="pub-dedication">Dedication</label><textarea id="pub-dedication" rows="3" maxlength="1200" placeholder="For…"></textarea>
+  <label for="pub-acknowledgements">Acknowledgements</label><textarea id="pub-acknowledgements" rows="4" maxlength="4000" placeholder="Thank the people who helped bring this book to life…"></textarea>
+  <label for="pub-author-note">Author’s note</label><textarea id="pub-author-note" rows="4" maxlength="4000" placeholder="A note to your readers…"></textarea>
+ </div>
+</details>
+<section class="publishing-preflight">
+ <span class="ah-overline">BOOK PRODUCTION CHECK</span>
+ <p id="pub-page-estimate">Calculating estimated interior pages…</p>
+ <p id="pub-preflight-status" role="status" aria-live="polite">Checking production details…</p>
+ <ul id="pub-preflight-list"></ul>
+ <p id="pub-kit-status" class="platform-help" role="status" aria-live="polite">Publisher exports are prepared locally. Check the EPUB in an ebook reader and proof the print layout before distribution.</p>
+</section>
+</div>
+<div class="platform-form-section"><div class="platform-form-section-head"><span>03</span><h2>Chapters</h2><button type="button" id="writer-add-chapter" class="platform-secondary-button">＋ Add chapter</button></div>
 <p class="platform-help">Write in chapters. You can save the book as a private draft and return to it later.</p>
 <div id="writer-chapters" class="platform-chapters"></div>
 </div>
-<div class="platform-form-section"><div class="platform-form-section-head"><span>03</span><h2>Before publishing</h2></div>
+<div class="platform-form-section"><div class="platform-form-section-head"><span>04</span><h2>Before publishing</h2></div>
 <label class="platform-confirm"><input type="checkbox" id="writer-original-confirm"><span>I created this work or have permission to publish it. I have removed private information about myself and other people.</span></label>
 <p class="platform-help">Published stories appear in Discover and on your public author ID. Drafts remain private to your account.</p>
 </div>

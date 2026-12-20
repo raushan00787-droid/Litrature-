@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
-const required=["index.html","discover.html","read.html","library.html","guidelines.html","privacy.html","terms.html","write.html","aurelis-platform.js","aurelis-app.js","aurelis-creator-tools.js","aurelis-partner-popup.js","aurelis.js","aurelis.css","aurelis-sw.js","manifest.webmanifest","robots.txt","sitemap.xml","_headers"];
+const required=["index.html","discover.html","read.html","library.html","guidelines.html","privacy.html","terms.html","write.html","aurelis-platform.js","aurelis-app.js","aurelis-creator-tools.js","aurelis-publishing-suite.js","aurelis-partner-popup.js","aurelis.js","aurelis.css","aurelis-sw.js","manifest.webmanifest","robots.txt","sitemap.xml","_headers"];
 const errors=[];
 for(const file of required)if(!fs.existsSync(path.join(root,file)))errors.push("Missing required file: "+file);
 try{JSON.parse(fs.readFileSync(path.join(root,"manifest.webmanifest"),"utf8"));}catch{errors.push("manifest.webmanifest is not valid JSON");}
@@ -27,8 +27,11 @@ for(const token of ["MutationObserver","replaceText","creator-checkpoints","open
 const style=fs.readFileSync(path.join(root,"aurelis.css"),"utf8");
 if(!style.includes(".creator-tool-deck")||!style.includes(".creator-preview"))errors.push("Creator Studio styles missing");
 const worker=fs.readFileSync(path.join(root,"aurelis-sw.js"),"utf8");
-if(!worker.includes("aurelis-shell-v26")||!worker.includes("aurelis-creator-tools.js"))errors.push("Creator Studio is missing from the offline app cache");
+if(!worker.includes("aurelis-shell-v27")||!worker.includes("aurelis-creator-tools.js")||!worker.includes("aurelis-publishing-suite.js"))errors.push("Creator Studio is missing from the offline app cache");
 
+const publishing=fs.readFileSync(path.join(root,"aurelis-publishing-suite.js"),"utf8");
+for(const token of ["application/epub+zip","EPUB/package.opf","mimetype","pub-export-epub","publisher-kit.zip","ISBN","printInterior"])if(!publishing.includes(token))errors.push("Missing publishing-suite feature: "+token);
+for(const id of ["pub-subtitle","pub-isbn","pub-trim-size","pub-dedication","pub-export-epub","pub-export-print","pub-export-metadata","pub-export-package"])if(!writer.includes('id="'+id+'"'))errors.push("Missing publishing control: "+id);
 const app=fs.readFileSync(path.join(root,"aurelis-app.js"),"utf8");
 for(const token of ["indexedDB.open","saveStory","openOfflineReader","renderOfflineShelf","beforeinstallprompt","aurelis:offline-progress"])if(!app.includes(token))errors.push("Missing app-core feature: "+token);
 const reader=fs.readFileSync(path.join(root,"read.html"),"utf8");
@@ -51,4 +54,4 @@ for(const page of ["index.html","discover.html"]){
 }
 
 if(errors.length){console.error("AURELIS quality check failed:");errors.forEach(error=>console.error(" - "+error));process.exit(1);}
-console.log("AURELIS quality check passed. Platform assets, reader controls, Creator Studio tools, offline cache and local links inspected.");
+console.log("AURELIS quality check passed. Platform assets, reader controls, Creator Studio, Publishing Suite, EPUB exports, offline cache and local links inspected.");

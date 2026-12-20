@@ -607,6 +607,7 @@ function loadLocalWriter(){
    if(index>=0)drafts[index]=draft;else drafts.unshift(draft);
    saveLocalDrafts(profile.sub,drafts);
    localId=draft.id;$("writer-story-id").value=localId;
+   document.dispatchEvent(new Event("aurelis:writer-saved"));
    if(!new URLSearchParams(location.search).has("local"))history.replaceState(null,"","write.html?local="+encodeURIComponent(localId));
    setText("writer-form-label","LOCAL PRIVATE DRAFT");setText("writer-save-state","Saved on this device · "+new Date().toLocaleTimeString());
    if(!silent)status("writer-status","Private draft saved on this device. It is not uploaded or public.","success");
@@ -791,6 +792,7 @@ async function loadWriter(){
     }
     if(result.error)throw result.error;
     idInput.value=result.data.id;storyId=result.data.id;currentStatus=targetStatus;
+    document.dispatchEvent(new Event("aurelis:writer-saved"));
     localStorage.removeItem(backupKey);backupKey="aurelis:writer-backup:"+user.id+":"+storyId;serverUpdatedAt=Date.now();
     status("writer-status",targetStatus==="published"?"Published! Your story is now on the public AURELIS shelves.":"Draft saved privately to your author ID.","success");
     setText("writer-save-state",targetStatus==="published"?"Published · Just updated":"Draft saved · Just now");

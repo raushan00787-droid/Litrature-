@@ -24,6 +24,7 @@ jobs:
           node --check aurelis-auth.js
           node --check aurelis-studio.js
           node --check aurelis-creator-tools.js
+          node --check aurelis-publishing-suite.js
           node --check aurelis-app.js
           node --check aurelis-partner-popup.js
           node --check aurelis-sw.js
