@@ -1,6 +1,6 @@
 /* AURELIS offline shell. Version bump when core assets change. */
 "use strict";
-var CACHE_NAME = "aurelis-shell-v25";
+var CACHE_NAME = "aurelis-shell-v26";
 var APP_FILES = [
   "./",
   "./index.html",
@@ -22,12 +22,13 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis-platform.js?v=20261220-partner-popup",
+  "./aurelis-platform.js?v=20261220-app-tech",
+  "./aurelis-app.js?v=20261220-app-tech",
   "./aurelis-partner-popup.js?v=20261220-partner-popup",
   "./aurelis-creator-tools.js?v=20261220-creator-studio",
   "./aurelis-platform-config.js?v=20261220-aurelis-global",
   "./aurelis-auth.js?v=20261220-aurelis-global",
-  "./aurelis.css?v=20261220-partner-popup",
+  "./aurelis.css?v=20261220-app-tech",
   "./aurelis.js?v=20261220-aurelis-global",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",

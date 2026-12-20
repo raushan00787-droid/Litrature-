@@ -808,8 +808,19 @@ async function loadWriter(){
 }
 async function loadReader(){
  var host=$("public-story-content");
- if(!configured){status("story-status","The public publishing database is not configured yet. Existing AURELIS catalogue stories remain available from the Library.");return;}
- var id=new URLSearchParams(location.search).get("id");if(!id){status("story-status","No story was selected.");return;}
+ var readerParams=new URLSearchParams(location.search),id=readerParams.get("id");
+ if(readerParams.get("offline")==="1"&&window.AURELIS_APP_FEATURES){
+  var offlineOpened=await window.AURELIS_APP_FEATURES.openOfflineReader(id);
+  if(offlineOpened)return;
+  status("story-status","This story has not been saved to this device yet. Connect to the internet and save it for offline reading.");
+  return;
+ }
+ if(!configured){
+  if(id&&window.AURELIS_APP_FEATURES&&await window.AURELIS_APP_FEATURES.openOfflineReader(id))return;
+  status("story-status","The publishing database is not configured. Open a saved copy from your Offline Shelf, or connect to read community stories.");
+  return;
+ }
+ if(!id){status("story-status","No story was selected.");return;}
  try{
   var result=await db.from("aurelis_stories").select("id,title,summary,content,category,published_at,author_id,cover_url,chapters,content_rating,language,completion_status,tags").eq("id",id).eq("status","published").maybeSingle();
   if(result.error)throw result.error;if(!result.data){status("story-status","This story is not available.");return;}
@@ -839,6 +850,8 @@ async function loadReader(){
   var authorResult=await db.from("aurelis_profiles").select("id,username,display_name,avatar_url").eq("id",story.author_id).maybeSingle();
   if(authorResult.error)throw authorResult.error;
   var author=authorResult.data;
+  if(window.AURELIS_APP_FEATURES)window.AURELIS_APP_FEATURES.setCurrentStory(story,author);
+  window.dispatchEvent(new CustomEvent("aurelis:story-loaded",{detail:{story:story,author:author}}));
   setText("public-story-title",story.title);setText("public-story-summary",story.summary);setText("public-story-category",(story.category||"STORY").toUpperCase()+" · "+(story.language||"English")+" · "+(story.content_rating||"Teen"));
   setText("public-story-author",author?"by "+author.display_name+" · @"+author.username:"AURELIS author");
   document.title=story.title+" | AURELIS";
@@ -1044,7 +1057,7 @@ async function loadReader(){
    }catch(reportError){status("report-status","Your report could not be sent: "+reportError.message,"error");}
   };
   show("public-story-shell",true);show("story-status",false);
- }catch(e){status("story-status","Could not open this story: "+e.message,"error");console.error(e);}
+ }catch(e){if(!navigator.onLine&&window.AURELIS_APP_FEATURES&&await window.AURELIS_APP_FEATURES.openOfflineReader(id))return;status("story-status","Could not open this story: "+e.message,"error");console.error(e);}
 }
 async function loadPublicProfile(){
  var username=new URLSearchParams(location.search).get("u"),host=$("public-profile-stories");

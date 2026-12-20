@@ -2450,3 +2450,36 @@ body.aurelis-partner-popup-open{overflow:hidden}
 @keyframes aurelisPartnerRise{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.aurelis-partner-overlay{padding:12px}.aurelis-partner-dialog{padding:31px 22px 25px}.aurelis-partner-description{font-size:.79rem}.aurelis-partner-mark{width:54px;height:54px}}
 @media(prefers-reduced-motion:reduce){.aurelis-partner-overlay,.aurelis-partner-dialog{animation:none}.aurelis-partner-visit{transition:none}}
+
+/* AURELIS APP CORE · OFFLINE LIBRARY + INSTALL SURFACES */
+.aurelis-install-button{min-height:32px;padding:7px 10px;border:1px solid var(--aurelis-line);background:var(--aurelis-blue-deep);color:#fffaf2;font:800 .53rem var(--aurelis-sans);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.aurelis-install-button[hidden]{display:none}
+.aurelis-install-button:hover{background:#344e66}
+.aurelis-install-dialog{width:min(420px,calc(100% - 28px));margin:auto;padding:26px;border:1px solid var(--aurelis-line);background:#fffaf2;color:var(--aurelis-ink);box-shadow:0 18px 60px rgba(0,0,0,.25)}
+.aurelis-install-dialog::backdrop{background:rgba(10,18,28,.62);backdrop-filter:blur(3px)}
+.aurelis-install-dialog h2{font:500 1.8rem/1.15 var(--aurelis-serif)}
+.aurelis-install-dialog p{margin:12px 0 20px;color:var(--aurelis-muted);font-size:.84rem;line-height:1.8}
+.aurelis-install-dialog button{min-height:40px;padding:9px 16px;border:0;background:var(--aurelis-blue-deep);color:#fffaf2;font:800 .6rem var(--aurelis-sans);text-transform:uppercase;cursor:pointer}
+.aurelis-offline-shelf{margin:35px 0;padding:clamp(18px,3vw,28px);border:1px solid var(--aurelis-line);background:rgba(255,250,242,.6)}
+.aurelis-offline-shelf-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.aurelis-offline-shelf-head h2{margin:4px 0;font:500 clamp(1.9rem,4vw,2.7rem)/1.1 var(--aurelis-serif);color:var(--aurelis-blue-deep)}
+.aurelis-offline-shelf-head h2 em{color:var(--aurelis-green)}
+.aurelis-offline-shelf-head p{max-width:520px;color:var(--aurelis-muted);font-size:.78rem;line-height:1.7}
+#aurelis-offline-shelf-count{flex:0 0 auto;color:var(--aurelis-muted);font:800 .55rem var(--aurelis-sans);letter-spacing:.08em;text-transform:uppercase}
+.aurelis-offline-shelf-list{display:grid;gap:0}
+.aurelis-offline-book{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:15px 0;border-top:1px solid var(--aurelis-line)}
+.aurelis-offline-book strong{display:block;color:var(--aurelis-blue-deep);font:500 1.15rem/1.3 var(--aurelis-serif)}
+.aurelis-offline-book p{margin-top:4px;color:var(--aurelis-muted);font:500 .66rem/1.6 var(--aurelis-sans)}
+.aurelis-offline-book-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.aurelis-offline-open{font:800 .57rem var(--aurelis-sans);letter-spacing:.05em;text-transform:uppercase;color:var(--aurelis-green);text-decoration:underline;text-underline-offset:4px}
+.aurelis-offline-remove{padding:7px 9px;border:1px solid var(--aurelis-line);background:transparent;color:#96504d;font:800 .53rem var(--aurelis-sans);text-transform:uppercase;cursor:pointer}
+.aurelis-offline-note{margin:15px 0;padding:9px 11px;border-left:3px solid var(--aurelis-gold);background:rgba(217,186,137,.12);color:var(--aurelis-muted);font:800 .57rem/1.65 var(--aurelis-sans);letter-spacing:.06em;text-transform:uppercase}
+.aurelis-app-toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));z-index:1600;max-width:min(480px,calc(100% - 28px));padding:11px 16px;background:var(--aurelis-blue-deep);color:#fffaf2;font:700 .67rem/1.6 var(--aurelis-sans);box-shadow:0 8px 30px rgba(0,0,0,.2);opacity:0;pointer-events:none;transform:translate(-50%,10px);transition:opacity .2s ease,transform .2s ease}
+.aurelis-app-toast.is-visible{opacity:1;transform:translate(-50%,0)}
+@media(max-width:620px){
+ .aurelis-install-button{min-height:34px;padding:7px 8px;font-size:.48rem}
+ .aurelis-offline-shelf-head{align-items:flex-start;flex-direction:column;gap:7px}
+ .aurelis-offline-book{align-items:flex-start;flex-direction:column;gap:10px}
+ .aurelis-offline-book-actions{width:100%;justify-content:flex-start}
+}
+@media(prefers-reduced-motion:reduce){.aurelis-app-toast{transition:none}}
