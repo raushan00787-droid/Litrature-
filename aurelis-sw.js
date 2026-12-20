@@ -1,6 +1,6 @@
 /* AURELIS offline shell. Version bump when core assets change. */
 "use strict";
-var CACHE_NAME = "aurelis-shell-v21";
+var CACHE_NAME = "aurelis-shell-v22";
 var APP_FILES = [
   "./",
   "./index.html",
@@ -22,14 +22,17 @@ var APP_FILES = [
   "./author-anushka.html",
   "./author-raushan.html",
   "./the-closest-stranger.html",
-  "./aurelis-platform.js?v=20261217-localfix3",
-  "./aurelis-platform-config.js?v=20261217-localfix3",
-  "./aurelis-auth.js?v=20261217-localfix3",
-  "./aurelis.css?v=20261217-localfix3",
-  "./aurelis.js?v=20261217-localfix3",
+  "./aurelis-platform.js?v=20261220-aurelis-global",
+  "./aurelis-platform-config.js?v=20261220-aurelis-global",
+  "./aurelis-auth.js?v=20261220-aurelis-global",
+  "./aurelis.css?v=20261220-aurelis-global",
+  "./aurelis.js?v=20261220-aurelis-global",
   "./aurelis-twilight.svg",
   "./aurelis-icon.svg",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./robots.txt",
+  "./sitemap.xml",
+  "./guidelines.html"
 ];
 self.addEventListener("install",function(event){
   event.waitUntil(
